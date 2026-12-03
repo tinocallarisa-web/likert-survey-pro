@@ -27,10 +27,11 @@ import VisualTooltipDataItem = powerbi.extensibility.VisualTooltipDataItem;
 
 import { FormattingSettingsService } from "powerbi-visuals-utils-formattingmodel";
 import {
-    LikertSettings, LikertFormattingModel, toSettings, defaultSettings, freeSettings,
+    LikertSettings, LikertFormattingModel, toSettings, defaultSettings, freeSettings, sizesToPx,
     makeBlockColorSlice, PRO_PLAN_IDS, matchesPlan, FREE_MAX_RESPONSES, PREVIEW_PANELS,
     AUTO_MAX_BAR, PRO_STYLES
 } from "./settings";
+import { FONT_STACK, fontStack, formatPercent, formatValue } from "./comun/tipografia";
 import { createProWatermark, renderProWatermark } from "./comun/watermark";
 import { styleSeriesColor } from "./comun/paleta";
 import { STRINGS } from "./strings";
@@ -121,7 +122,7 @@ interface Geom {
 }
 
 /** Tamaño mínimo de texto de la tarjeta Accessibility: lo aplica text() a todo lo que escribe. */
-let minText = 8;
+let minText = 28 / 3;
 
 export class Visual implements IVisual {
     private host: IVisualHost;
@@ -470,8 +471,8 @@ export class Visual implements IVisual {
 
             this.formattingModel = this.formattingService.populateFormattingSettingsModel(LikertFormattingModel, dv);
             this.rawSettings = toSettings(this.formattingModel);
-            this.settings = this.proActive ? this.rawSettings : freeSettings(this.rawSettings);
-            minText = this.rawSettings.accessibility.minTextSize;
+            this.settings = sizesToPx(this.proActive ? this.rawSettings : freeSettings(this.rawSettings), w, h);
+            minText = this.settings.accessibility.minTextSize;
 
             this.hasData = !!(dv?.categorical?.categories?.length && dv.categorical.values?.length);
             this.applyChrome();
@@ -654,7 +655,20 @@ export class Visual implements IVisual {
     }
 
     private pct(v: number, decimals: number): string {
-        return `${(v * 100).toFixed(decimals)}%`;
+        return formatPercent(this.host, v, decimals);
+    }
+
+    /** Entero con signo (+12, −5) en la cultura del informe. */
+    private signed(v: number): string {
+        return formatValue(this.host, Math.round(v), "+0;-0;0");
+    }
+
+    private boxTxt(r: { topBox: number; bottomBox: number }): string {
+        return `${this.pct(r.topBox, 0)} / ${this.pct(r.bottomBox, 0)}`;
+    }
+
+    private npsTxt(r: { topBox: number; bottomBox: number }): string {
+        return this.signed((r.topBox - r.bottomBox) * 100);
     }
 
     private buildRows(dv: DataView): void {
@@ -780,7 +794,7 @@ export class Visual implements IVisual {
                 const tip: VisualTooltipDataItem[] = [
                     { displayName: r.question, value: this.responseLabels[gi], color: this.responseColors[gi] },
                     { displayName: this.t("UI_TipValue", "Value"), value: this.fmt(v, a.fmt[gi]) },
-                    { displayName: this.t("UI_TipShare", "Share"), value: `${(total ? v / total * 100 : 0).toFixed(1)}%` }
+                    { displayName: this.t("UI_TipShare", "Share"), value: this.pct(total ? v / total : 0, 1) }
                 ];
                 if (r.panel !== null) { tip.unshift({ displayName: pCol?.source.displayName || "", value: r.panel }); }
                 a.tips[gi].forEach((tv, nm) => {
@@ -1144,8 +1158,8 @@ export class Visual implements IVisual {
         // Columnas fijas de la derecha, MEDIDAS sobre los textos reales: una estimacion fija se
         // quedaba corta con "100% / 100%". En tamaño pequeño se quitan antes que encoger las barras.
         const bf = Math.max(minText, s.boxes.fontSize);
-        const boxColW = s.boxes.show ? real.reduce((m, r) => Math.max(m, boxTxt(r).length * bf * 0.58), 0) : 0;
-        const pillW = s.boxes.showNps ? real.reduce((m, r) => Math.max(m, npsTxt(r).length * bf * 0.62 + bf * 1.2), bf * 1.75) : 0;
+        const boxColW = s.boxes.show ? real.reduce((m, r) => Math.max(m, this.boxTxt(r).length * bf * 0.58), 0) : 0;
+        const pillW = s.boxes.showNps ? real.reduce((m, r) => Math.max(m, this.npsTxt(r).length * bf * 0.62 + bf * 1.2), bf * 1.75) : 0;
         let showBoxes = s.boxes.show && size !== "s";
         let showNps = s.boxes.showNps && size !== "s";
         const barLeft = leftW + (showLeft ? s.labels.labelGap : 4);
@@ -1159,7 +1173,7 @@ export class Visual implements IVisual {
 
     private qFont(size: string): number {
         const f = this.settings.qtable.questionFontSize;
-        return Math.max(minText, size === "s" ? Math.min(f, 9) : f);
+        return Math.max(minText, size === "s" ? Math.min(f, 32 / 3) : f);
     }
 
     private render(w: number, h: number): void {
@@ -1179,7 +1193,7 @@ export class Visual implements IVisual {
         this.patternDefs(this.svg);
 
         // Leyenda
-        const legendFs = Math.max(minText, s.legend.fontSize > 0 ? s.legend.fontSize : Math.max(9, s.labels.fontSize - 1)) - (size === "m" ? 1 : 0);
+        const legendFs = Math.max(minText, s.legend.fontSize > 0 ? s.legend.fontSize : s.labels.fontSize);
         const legendOn = s.legend.show && size !== "s";
         const legendLines = legendOn ? this.legendLayout(w, legendFs).lines : 0;
         // Si la leyenda no cabe en sus líneas, pasa a compacta (todas las muestras y los dos extremos): nunca etiquetas perdidas.
@@ -1448,9 +1462,9 @@ export class Visual implements IVisual {
                         const v = s.qtable.statMode === "positive" ? b.positive * 100
                                 : s.qtable.statMode === "nps"      ? b.nps * 100
                                 :                                    b.mean;
-                        const etq = s.qtable.statMode === "mean" ? v.toFixed(1)
-                                  : s.qtable.statMode === "positive" ? `${v.toFixed(0)}%`
-                                  : `${v >= 0 ? "+" : ""}${v.toFixed(0)}`;
+                        const etq = s.qtable.statMode === "mean" ? formatValue(this.host, v, "0.0")
+                                  : s.qtable.statMode === "positive" ? this.pct(v / 100, 0)
+                                  : this.signed(v);
                         const fs = Math.max(8, Math.min(d * 0.38, bfs * 1.4));
                         const ct = text(6 + d / 2, cyB + fs * 0.36, etq, fs, h.on ? h.fg : readable(fill), "middle");
                         ct.setAttribute("font-weight", "700");
@@ -1534,14 +1548,15 @@ export class Visual implements IVisual {
                 segG.setAttribute("tabindex", "-1");
                 segG.setAttribute("role", "img");
                 segG.setAttribute("aria-label",
-                    `${row.panel !== null ? row.panel + ", " : ""}${row.question}, ${sg.label}: ${(sg.share * 100).toFixed(1)}%`);
+                    `${row.panel !== null ? row.panel + ", " : ""}${row.question}, ${sg.label}: ${this.pct(sg.share, 1)}`);
                 (segG as any).__seg = sg;
                 (segG as any).__row = row;
                 bars.appendChild(segG);
 
                 if (showLabels && sg.share * 100 >= s.labels.minSegment && width > 16) {
-                    const fs = Math.max(minText, Math.min(s.labels.fontSize, barH * 0.6));
                     const txt = s.scale.asPercent ? this.pct(sg.share, s.labels.decimals) : this.fmt(sg.value, sg.fmt);
+                    // La cifra se encoge para caber en su tramo con aire a los lados; si ni al mínimo cabe, no se escribe.
+                    const fs = Math.max(minText, Math.min(s.labels.fontSize, barH * 0.6, (width - 4) / (txt.length * 0.58)));
                     if (txt.length * fs * 0.58 <= width + 2) {
                         const lbl = text(x + span / 2, by + barH / 2 + fs * 0.36, txt, fs, h.on ? h.fg : readable(sg.color), "middle");
                         lbl.setAttribute("pointer-events", "none");
@@ -1555,7 +1570,7 @@ export class Visual implements IVisual {
                 const cy = y + rowH / 2;
                 let bx = g.barLeft + g.barW + 10;
                 if (g.showBoxes) {
-                    parent.appendChild(text(bx + g.boxColW, cy + bfs * 0.36, boxTxt(row), bfs,
+                    parent.appendChild(text(bx + g.boxColW, cy + bfs * 0.36, this.boxTxt(row), bfs,
                         this.ink("boxes", "textColor", s.boxes.textColor), "end"));
                     bx += g.boxColW + 10;
                 }
@@ -1574,7 +1589,7 @@ export class Visual implements IVisual {
                     parent.appendChild(pill);
                     // El texto sigue a la luminancia del relleno: con un verde claro no se
                     // puede escribir en blanco, y el color lo elige el usuario.
-                    const nt = text(bx + pw / 2, cy + bfs * 0.36, npsTxt(row), bfs, h.on ? h.fg : readable(fondo), "middle");
+                    const nt = text(bx + pw / 2, cy + bfs * 0.36, this.npsTxt(row), bfs, h.on ? h.fg : readable(fondo), "middle");
                     nt.setAttribute("font-weight", "600");
                     parent.appendChild(nt);
                 }
@@ -1588,7 +1603,7 @@ export class Visual implements IVisual {
 
     private font(obj: string, prop: string, value: string): string {
         if (this.look?.font && !this.isSet(obj, prop)) { return this.look.font; }
-        return value;
+        return fontStack(value);
     }
 
     private axisInk(obj: string, value: string): string {
@@ -1612,7 +1627,7 @@ export class Visual implements IVisual {
                 const x = x0 + g.centre + sign * (p / 100) * (g.barW / 2);
                 // Las marcas de los extremos se alinean hacia dentro: centradas, el "100%" se cortaba en el borde.
                 const anchor = p >= 99.9 ? (sign < 0 ? "start" : "end") : "middle";
-                ag.appendChild(text(x, y + fs, p === 0 ? "0" : `${Math.round(p)}%`, fs, color, anchor));
+                ag.appendChild(text(x, y + fs, p === 0 ? "0" : this.pct(p / 100, 0), fs, color, anchor));
             }
         }
         this.subSelectable(ag, "valueAxis", this.t("Obj_ValueAxis", "Value axis"), powerbi.visuals.SubSelectionStylesType.Text);
@@ -1667,7 +1682,7 @@ export class Visual implements IVisual {
             const swW = Math.min(14, Math.max(6, (w - 40 - (first.length + last.length) * fs * 0.58) / n));
             let x = 8;
             const y = y0 + 5;
-            lg.appendChild(text(x, y + 9.5, ellipsis(first, w * 0.38, fs), fs, color, "start"));
+            lg.appendChild(text(x, y + 5.5 + fs * 0.36, ellipsis(first, w * 0.38, fs), fs, color, "start"));
             x += Math.min(first.length * fs * 0.58, w * 0.38) + 6;
             this.responseLabels.forEach((lab, i) => {
                 const item = el("g");
@@ -1681,7 +1696,7 @@ export class Visual implements IVisual {
                 lg.appendChild(item);
             });
             x += n * swW + 6;
-            lg.appendChild(text(x, y + 9.5, ellipsis(last, Math.max(30, w - x - 4), fs), fs, color, "start"));
+            lg.appendChild(text(x, y + 5.5 + fs * 0.36, ellipsis(last, Math.max(30, w - x - 4), fs), fs, color, "start"));
             this.subSelectable(lg, "legend", this.t("Obj_Legend", "Legend"), powerbi.visuals.SubSelectionStylesType.Text);
             svg.appendChild(lg);
             return;
@@ -1699,7 +1714,7 @@ export class Visual implements IVisual {
             item.appendChild(sw);
             const pat = this.patternFor(i, this.responseColors[i]);
             if (pat) { const pr = rect(p.x, y, 11, 11, `url(#${pat})`); pr.setAttribute("rx", "2"); item.appendChild(pr); }
-            item.appendChild(text(p.x + 15, y + 9.5, lab, fs, color, "start"));
+            item.appendChild(text(p.x + 15, y + 5.5 + fs * 0.36, lab, fs, color, "start"));
             lg.appendChild(item);
         });
         this.subSelectable(lg, "legend", this.t("Obj_Legend", "Legend"), powerbi.visuals.SubSelectionStylesType.Text);
@@ -2282,15 +2297,6 @@ function scaleCodes(v: number[]): number[] {
     return pos;
 }
 
-function boxTxt(r: { topBox: number; bottomBox: number }): string {
-    return `${(r.topBox * 100).toFixed(0)}% / ${(r.bottomBox * 100).toFixed(0)}%`;
-}
-
-function npsTxt(r: { topBox: number; bottomBox: number }): string {
-    const v = (r.topBox - r.bottomBox) * 100;
-    return `${v >= 0 ? "+" : ""}${v.toFixed(0)}`;
-}
-
 function el(tag: string): SVGElement {
     return document.createElementNS(SVG_NS, tag) as SVGElement;
 }
@@ -2314,10 +2320,11 @@ function line(x1: number, y1: number, x2: number, y2: number, stroke: string, wi
 function text(x: number, y: number, content: string, size: number, color: string, anchor: string): SVGElement {
     const t = el("text");
     t.setAttribute("x", String(x)); t.setAttribute("y", String(y));
+    // tipografia: px (los ajustes ya llegan en px: sizesToPx)
     t.setAttribute("font-size", String(Math.max(minText, size)));
     t.setAttribute("fill", color);
     t.setAttribute("text-anchor", anchor);
-    t.setAttribute("font-family", "'Segoe UI',system-ui,sans-serif");
+    t.setAttribute("font-family", FONT_STACK);
     t.textContent = content;   // nunca innerHTML: es dato del usuario
     return t;
 }

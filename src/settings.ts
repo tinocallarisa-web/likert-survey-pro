@@ -6,6 +6,7 @@ import { dataViewWildcard } from "powerbi-visuals-utils-dataviewutils";
 
 import Card = formattingSettings.SimpleCard;
 import Model = formattingSettings.Model;
+import { FONT_STACK, TEXT_DEFAULTS, ptToPx } from "./comun/tipografia";
 
 /**
  * ConstantOrRule. VisualEnumerationInstanceKinds es un const enum: TypeScript lo inlinea y
@@ -114,10 +115,10 @@ class QuestionTableCard extends Card {
         name: "blockOpacity", displayNameKey: "Prop_QtableBlockOpacity", value: 14
     });
     blockFontFamily = new formattingSettings.FontPicker({
-        name: "blockFontFamily", displayNameKey: "Prop_QtableBlockFontFamily", value: "Segoe UI"
+        name: "blockFontFamily", displayNameKey: "Prop_QtableBlockFontFamily", value: FONT_STACK
     });
     blockFontSize = new formattingSettings.NumUpDown({
-        name: "blockFontSize", displayNameKey: "Prop_QtableBlockFontSize", value: 11
+        name: "blockFontSize", displayNameKey: "Prop_QtableBlockFontSize", value: TEXT_DEFAULTS.table
     });
     blockColor = new formattingSettings.ColorPicker({
         name: "blockColor", displayNameKey: "Prop_QtableBlockColor", value: { value: "#2E3440" }
@@ -138,10 +139,10 @@ class QuestionTableCard extends Card {
         name: "questionAlign", displayNameKey: "Prop_QtableQuestionAlign", value: "left"
     });
     questionFontFamily = new formattingSettings.FontPicker({
-        name: "questionFontFamily", displayNameKey: "Prop_QtableQuestionFontFamily", value: "Segoe UI"
+        name: "questionFontFamily", displayNameKey: "Prop_QtableQuestionFontFamily", value: FONT_STACK
     });
     questionFontSize = new formattingSettings.NumUpDown({
-        name: "questionFontSize", displayNameKey: "Prop_QtableQuestionFontSize", value: 10
+        name: "questionFontSize", displayNameKey: "Prop_QtableQuestionFontSize", value: TEXT_DEFAULTS.table
     });
     questionColor = new formattingSettings.ColorPicker({
         name: "questionColor", displayNameKey: "Prop_QtableQuestionColor", value: { value: "#3B4252" }
@@ -176,7 +177,7 @@ class LabelsCard extends Card {
         name: "labelGap", displayNameKey: "Prop_LabelsLabelGap", value: 8
     });
     fontSize = new formattingSettings.NumUpDown({
-        name: "fontSize", displayNameKey: "Prop_LabelsFontSize", value: 10
+        name: "fontSize", displayNameKey: "Prop_LabelsFontSize", value: TEXT_DEFAULTS.dataLabel
     });
     textColor = new formattingSettings.ColorPicker({
         name: "textColor", displayNameKey: "Prop_LabelsTextColor", value: { value: "#3B4252" }
@@ -198,7 +199,7 @@ class BoxesCard extends Card {
         name: "showNps", displayNameKey: "Prop_BoxesShowNps", value: false
     });
     fontSize = new formattingSettings.NumUpDown({
-        name: "fontSize", displayNameKey: "Prop_BoxesFontSize", value: 10
+        name: "fontSize", displayNameKey: "Prop_BoxesFontSize", value: TEXT_DEFAULTS.dataLabel
     });
     textColor = new formattingSettings.ColorPicker({
         name: "textColor", displayNameKey: "Prop_BoxesTextColor", value: { value: "#3B4252" }
@@ -266,7 +267,7 @@ class ValueAxisCard extends Card {
         name: "titleText", displayNameKey: "Prop_ValueAxisTitleText", value: "", placeholder: ""
     });
     fontSize = new formattingSettings.NumUpDown({
-        name: "fontSize", displayNameKey: "Prop_ValueAxisFontSize", value: 9
+        name: "fontSize", displayNameKey: "Prop_ValueAxisFontSize", value: TEXT_DEFAULTS.axis
     });
     color = new formattingSettings.ColorPicker({
         name: "color", displayNameKey: "Prop_ValueAxisColor", value: { value: "" }
@@ -284,7 +285,7 @@ class CategoryAxisCard extends Card {
         name: "titleText", displayNameKey: "Prop_CategoryAxisTitleText", value: "", placeholder: ""
     });
     fontSize = new formattingSettings.NumUpDown({
-        name: "fontSize", displayNameKey: "Prop_CategoryAxisFontSize", value: 11
+        name: "fontSize", displayNameKey: "Prop_CategoryAxisFontSize", value: TEXT_DEFAULTS.axisTitle
     });
     color = new formattingSettings.ColorPicker({
         name: "color", displayNameKey: "Prop_CategoryAxisColor", value: { value: "" }
@@ -341,7 +342,7 @@ class SmallMultiplesCard extends Card {
         name: "gap", displayNameKey: "Prop_SmGap", value: 8
     });
     titleSize = new formattingSettings.NumUpDown({
-        name: "titleSize", displayNameKey: "Prop_SmTitleSize", value: 12
+        name: "titleSize", displayNameKey: "Prop_SmTitleSize", value: TEXT_DEFAULTS.smTitle
     });
     titleColor = new formattingSettings.ColorPicker({
         name: "titleColor", displayNameKey: "Prop_SmTitleColor", value: { value: "" }
@@ -378,7 +379,7 @@ class AccessibilityCard extends Card {
         name: "focusWidth", displayNameKey: "Prop_AccFocusWidth", value: 2
     });
     minTextSize = new formattingSettings.NumUpDown({
-        name: "minTextSize", displayNameKey: "Prop_AccMinTextSize", value: 8
+        name: "minTextSize", displayNameKey: "Prop_AccMinTextSize", value: TEXT_DEFAULTS.minText
     });
     patterns = new formattingSettings.ToggleSwitch({
         name: "patterns", displayNameKey: "Prop_AccPatterns", value: false
@@ -490,16 +491,16 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
             blockWidth:         clamp(m.qtable.blockWidth.value, 0, 40, 14),
             blockFill:          !!m.qtable.blockFill.value,
             blockOpacity:       clamp(m.qtable.blockOpacity.value, 0, 100, 14),
-            blockFontFamily:    String(m.qtable.blockFontFamily.value || "Segoe UI"),
-            blockFontSize:      clamp(m.qtable.blockFontSize.value, 7, 28, 11),
+            blockFontFamily:    String(m.qtable.blockFontFamily.value || FONT_STACK),
+            blockFontSize:      clamp(m.qtable.blockFontSize.value, 6, 28, TEXT_DEFAULTS.table),
             blockColor:         color(m.qtable.blockColor, "#2E3440"),
             statShow:           !!m.qtable.statShow.value,
             statMode:           String(m.qtable.statMode.value ?? "mean") as any,
             statSize:           clamp(m.qtable.statSize.value, 16, 90, 34),
             statFill:           color(m.qtable.statFill, "#FFFFFF"),
             questionAlign:      String(m.qtable.questionAlign.value ?? "left") as any,
-            questionFontFamily: String(m.qtable.questionFontFamily.value || "Segoe UI"),
-            questionFontSize:   clamp(m.qtable.questionFontSize.value, 7, 28, 10),
+            questionFontFamily: String(m.qtable.questionFontFamily.value || FONT_STACK),
+            questionFontSize:   clamp(m.qtable.questionFontSize.value, 6, 28, TEXT_DEFAULTS.table),
             questionColor:      color(m.qtable.questionColor, "#3B4252"),
             separator:          !!m.qtable.separator.value,
         },
@@ -509,14 +510,14 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
             decimals:      Math.round(clamp(m.labels.decimals.value, 0, 3, 0)),
             questionWidth: clamp(m.labels.questionWidth.value, 10, 60, 32),
             labelGap:      clamp(m.labels.labelGap.value, 0, 60, 8),
-            fontSize:      clamp(m.labels.fontSize.value, 7, 24, 10),
+            fontSize:      clamp(m.labels.fontSize.value, 6, 24, TEXT_DEFAULTS.dataLabel),
             textColor:     color(m.labels.textColor, "#3B4252"),
         },
         boxes: {
             show:    !!m.boxes.show.value,
             size:    Math.round(clamp(parseFloat(String(m.boxes.size.value)), 1, 3, 2)),
             showNps: !!m.boxes.showNps.value,
-            fontSize:    clamp(m.boxes.fontSize.value, 7, 28, 10),
+            fontSize:    clamp(m.boxes.fontSize.value, 6, 28, TEXT_DEFAULTS.dataLabel),
             textColor:   color(m.boxes.textColor, "#3B4252"),
             npsPositive: color(m.boxes.npsPositive, "#A3BE8C"),
             npsNegative: color(m.boxes.npsNegative, "#BF616A"),
@@ -538,13 +539,13 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
             show:      !!m.valueAxis.show.value,
             showTitle: !!m.valueAxis.showTitle.value,
             titleText: String(m.valueAxis.titleText.value ?? ""),
-            fontSize:  clamp(m.valueAxis.fontSize.value, 6, 24, 9),
+            fontSize:  clamp(m.valueAxis.fontSize.value, 6, 24, TEXT_DEFAULTS.axis),
             color:     color(m.valueAxis.color, ""),
         },
         categoryAxis: {
             showTitle: !!m.categoryAxis.showTitle.value,
             titleText: String(m.categoryAxis.titleText.value ?? ""),
-            fontSize:  clamp(m.categoryAxis.fontSize.value, 6, 24, 11),
+            fontSize:  clamp(m.categoryAxis.fontSize.value, 6, 24, TEXT_DEFAULTS.axisTitle),
             color:     color(m.categoryAxis.color, ""),
         },
         gridlines: {
@@ -563,7 +564,7 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
         smallMultiples: {
             columns:     Math.round(clamp(m.smallMultiples.columns.value, 0, 12, 0)),
             gap:         clamp(m.smallMultiples.gap.value, 0, 60, 8),
-            titleSize:   clamp(m.smallMultiples.titleSize.value, 7, 28, 12),
+            titleSize:   clamp(m.smallMultiples.titleSize.value, 6, 28, TEXT_DEFAULTS.smTitle),
             titleColor:  color(m.smallMultiples.titleColor, ""),
             titleBold:   !!m.smallMultiples.titleBold.value,
             titleAlign:  String(m.smallMultiples.titleAlign.value ?? "left") === "center" ? "center" : "left",
@@ -575,7 +576,7 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
             highContrast: String(m.accessibility.highContrast.value ?? "auto") === "on" ? "on" : "auto",
             focusColor:   color(m.accessibility.focusColor, "#1F4E80"),
             focusWidth:   clamp(m.accessibility.focusWidth.value, 1, 6, 2),
-            minTextSize:  clamp(m.accessibility.minTextSize.value, 6, 16, 8),
+            minTextSize:  clamp(m.accessibility.minTextSize.value, 5, 16, TEXT_DEFAULTS.minText),
             patterns:     !!m.accessibility.patterns.value,
         },
         background: {
@@ -593,6 +594,26 @@ export const defaultSettings: LikertSettings = toSettings(new LikertFormattingMo
  * de la colección (vuelve a Report theme). Small multiples y bloques se quitan en el modelo
  * de datos (visual.ts): sin ellos las filas se suman, no se pierden.
  */
+/**
+ * Los tamaños del panel van en pt, como en los nativos; el dibujo trabaja en px. Copia: los ajustes leídos no se tocan.
+ * Por debajo del tamaño de informe (600 × 340 px) todo el texto encoge junto, hasta el 60 %; el tamaño mínimo no encoge.
+ */
+export function sizesToPx(s: LikertSettings, w: number, h: number): LikertSettings {
+    const k = Math.max(0.6, Math.min(1, w / 600, h / 340));
+    const px = (pt: number) => ptToPx(pt) * k;
+    return {
+        ...s,
+        qtable:         { ...s.qtable, blockFontSize: px(s.qtable.blockFontSize), questionFontSize: px(s.qtable.questionFontSize) },
+        labels:         { ...s.labels, fontSize: px(s.labels.fontSize) },
+        boxes:          { ...s.boxes, fontSize: px(s.boxes.fontSize) },
+        valueAxis:      { ...s.valueAxis, fontSize: px(s.valueAxis.fontSize) },
+        categoryAxis:   { ...s.categoryAxis, fontSize: px(s.categoryAxis.fontSize) },
+        legend:         { ...s.legend, fontSize: px(s.legend.fontSize) },
+        smallMultiples: { ...s.smallMultiples, titleSize: px(s.smallMultiples.titleSize) },
+        accessibility:  { ...s.accessibility, minTextSize: ptToPx(s.accessibility.minTextSize) },
+    };
+}
+
 export function freeSettings(s: LikertSettings): LikertSettings {
     return {
         ...s,
