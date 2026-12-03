@@ -14,7 +14,9 @@ Versioning follows `MAJOR.MINOR.PATCH.BUILD` in `pbiviz.json` and semver in `pac
   warning icon say how many were used.
 - **Selections of more than 1,000 rows** are marked only inside the visual, with a note, instead
   of filtering the other visuals with part of the rows.
-- The note asking to set *Scale order* to Minimum no longer appears when it already is.
+- The note asking to set *Scale order* to Minimum is gone when the order is right. It only appears when
+  the field is not one number per response and the order shown may be wrong.
+- An NPS that rounds to 0 is no longer shown in the negative colour.
 - The category axis title is no longer cut when the questions are short.
 
 ### Changed

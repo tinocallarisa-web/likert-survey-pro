@@ -257,11 +257,11 @@ side and the density the distance from neutral, so the chart survives a grey-sca
 scale comes from the smallest `Scale order` value of each response. Alternative: set *Sort by column*
 on the response column in the model.
 
-**The Mean score looks wrong, or a note asks for the Minimum aggregation**
-`Scale order` is summarised as *Sum*, so Power BI sends code × answers instead of the code. The
+**The scale is out of order, or a note says the order may be wrong**
+`Scale order` needs one fixed number per response (1, 2, 3…), set to *Minimum*. A field such as points ×
+answers only works as *Sum*. When `Scale order` is summarised as *Sum*, Power BI sends code × answers instead of the code. The
 visual divides it back when the values are evenly spaced (50, 100 … 250 becomes 1 … 5) and
-otherwise scores the points 1, 2, 3 in scale order. Set `Scale order` to *Minimum* in the field well
-to remove the note. Top/Bottom box and NPS do not depend on it.
+otherwise scores the points 1, 2, 3 in scale order. Top/Bottom box and NPS depend on the order too.
 
 **Top and bottom box percentages look different from another report**
 Check *Top / Bottom box → Box size*: the default is Top-2 / Bottom-2 (the two most positive and

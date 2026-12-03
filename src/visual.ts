@@ -704,7 +704,6 @@ export class Visual implements IVisual {
         const info = this.orderInfo(kept);
         this.responseScores = info.reliable ? scaleCodes(info.ranks as number[]) : kept.map((_, i) => i + 1);
         // Scale order en Suma (o múltiplo de un recuento): el orden sale bien, pero se recomienda Mínimo.
-        this.orderSummed = info.summed;
         this.responseColors = this.scaleColors(kept);
         this.responseIds = kept.map(g => this.host.createSelectionIdBuilder()
             .withSeries(cat.values, g).createSelectionId());
@@ -891,7 +890,7 @@ export class Visual implements IVisual {
      *  - si no (p. ej. Scale order = Suma y Value = la misma suma), no es fiable: se ordena por el
      *    mínimo, como en la 1.0, la media usa la posición 1, 2, 3… y una nota lo dice.
      */
-    private orderInfo(groups: any[]): { ranks: (number | null)[]; reliable: boolean; varies: boolean; summed: boolean; how: string[] } {
+    private orderInfo(groups: any[]): { ranks: (number | null)[]; reliable: boolean; varies: boolean; how: string[] } {
         const eq = (a: number[]) => a.every(x => Math.abs(x - a[0]) <= 1e-9 * Math.max(1, Math.abs(a[0])));
         const per = groups.map(g => {
             const vals = (g?.values as any[]) ?? [];
@@ -916,19 +915,10 @@ export class Visual implements IVisual {
         const present = ranks.filter(r => r !== null) as number[];
         const distinct = new Set(present.map(r => r.toPrecision(12))).size === present.length;
         const reliable = present.length === groups.length && per.every(p => p.ok) && distinct;
-        // Suma: lo dice la consulta ("Sum(…)") o el cociente con un recuento. Caso real de Tino (18-11-2026):
-        // Sum of ResponseOrder = código × 50 filas, constante por pregunta: 50, 100… 250.
-        // Al pasar el campo de Suma a Mínimo, Power BI conserva el nombre de consulta "Sum(…)" (visto el 03-12-2026): si
-        // los números ya son códigos seguidos (1, 2, 3…), no hay nada que avisar.
-        const sorted = (present as number[]).slice().sort((a, b) => a - b);
-        const coded = reliable && scaleCodes(sorted).every((x, i) => x === sorted[i]);
-        const summed = !coded && groups.some(g => /^\s*Sum\s*\(/i.test(String(((g?.values as any[]) ?? [])
-            .find(v => v?.source?.roles?.order)?.source?.queryName ?? ""))) || per.some(p => p.how === "ratio");
-        return { ranks, reliable, varies: present.length > 0 && !reliable, summed, how: per.map(p => p.how) };
+        return { ranks, reliable, varies: present.length > 0 && !reliable, how: per.map(p => p.how) };
     }
 
     private orderVaries = false;
-    private orderSummed = false;
     private debugLine = "";
     private debugEl: HTMLDivElement | null = null;
 
@@ -962,7 +952,7 @@ export class Visual implements IVisual {
                 + ` ${info.how[k]} score=${this.responseScores[k]}`;
         }).join(" · ");
         return `${F} ‖ ${C} ‖ ${V} ‖ md: ${md} ‖ ${G} ‖ bloque1 "${b?.name ?? "-"}" (${rowsB.length} preg, filas ${idx.join(",")})`
-            + ` fiable=${info.reliable} aviso=${this.orderVaries} suma=${info.summed} media=${b ? b.mean.toFixed(2) : "-"}`
+            + ` fiable=${info.reliable} aviso=${this.orderVaries} media=${b ? b.mean.toFixed(2) : "-"}`
             + ` boxes.size guardado=${JSON.stringify(dv.metadata?.objects?.["boxes"]?.["size"] ?? null)} usado=${this.settings.boxes.size}`
             + ` neutral=${this.settings.scale.neutralMode} negN=${this.negN}: ${pts}`;
     }
@@ -1595,7 +1585,8 @@ export class Visual implements IVisual {
                 if (g.showNps) {
                     // Pildora en vez de texto coloreado: el NPS es la cifra que se busca de
                     // un vistazo, y un numero suelto se pierde entre el resto del texto.
-                    const nps = (row.topBox - row.bottomBox) * 100;
+                    // Redondeado, como la cifra: un -0,3 se escribe "0" y no puede salir en rojo.
+                    const nps = Math.round((row.topBox - row.bottomBox) * 100);
                     const fondo = h.on ? h.bg : (nps >= 0 ? this.pick("boxes", "npsPositive", s.boxes.npsPositive, look?.up)
                                                           : this.pick("boxes", "npsNegative", s.boxes.npsNegative, look?.down));
                     const ph = Math.min(bfs * 1.75, Math.max(barH, bfs * 1.3));
@@ -1748,9 +1739,7 @@ export class Visual implements IVisual {
                 : this.t("UI_Hidden", "{0} questions do not fit: turn on scrolling or set Row height to Automatic.")).replace("{0}", String(hidden)));
         }
         if (this.orderVaries) {
-            msgs.push(this.t("UI_OrderVaries", "Scale order is not one number per scale point: set its aggregation to Minimum. The mean uses positions 1, 2, 3…"));
-        } else if (this.orderSummed) {
-            msgs.push(this.t("UI_OrderSummed", "Scale order is summed: set its aggregation to Minimum so each scale point keeps its own code."));
+            msgs.push(this.t("UI_OrderVaries", "Scale order needs one fixed number per response (1, 2, 3…), set to Minimum: the order shown may be wrong."));
         }
         if (this.truncatedAt) {
             msgs.push(this.t("UI_Truncated", "Showing the first {0} rows Power BI sent.").replace("{0}", String(this.truncatedAt)));
