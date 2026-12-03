@@ -31,6 +31,8 @@ Versioning follows `MAJOR.MINOR.PATCH.BUILD` in `pbiviz.json` and semver in `pac
 - **Font** for the labels, Top/Bottom box and NPS, value axis, category axis title, legend and
   small multiple titles. Until you choose one, they follow the font of the style template.
 - **Bold** on or off for NPS, the axis titles and the block names.
+- **Block score**: font, text size, colour and bold of the figure, and colour and width of the circle
+  border. By default the figure is no longer bold and the border is thinner (1 px).
 - **Text shrinks with the visual**: below 600 × 340 px all the text gets smaller together, down
   to 60 %, and never below the minimum text size.
 - Bar figures shrink to fit a narrow segment before they are left out.

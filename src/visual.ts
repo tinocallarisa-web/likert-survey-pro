@@ -1459,16 +1459,20 @@ export class Visual implements IVisual {
                     const bfs = Math.max(minText, s.qtable.blockFontSize);
                     // El circulo solo cabe si deja sitio al nombre: por debajo de eso se
                     // omite, antes que superponer una cifra sobre el texto del bloque.
-                    const d = Math.min(s.qtable.statSize, alto - 6, g.blockW * 0.55);
+                    // Diámetro par: el centro cae en píxel entero y la cifra queda centrada y nítida.
+                    const d = 2 * Math.floor(Math.min(s.qtable.statSize, alto - 6, g.blockW * 0.55) / 2);
                     const hayCirculo = s.qtable.statShow && b && d >= 16 && this.panels.length === 1;
                     let nx = 6;
                     if (hayCirculo) {
                         const fill = h.on ? h.bg : this.pick("qtable", "statFill", s.qtable.statFill, look?.bg);
                         const c = el("circle");
-                        c.setAttribute("cx", String(6 + d / 2)); c.setAttribute("cy", String(cyB)); c.setAttribute("r", String(d / 2));
+                        c.setAttribute("cx", String(6 + d / 2)); c.setAttribute("cy", String(Math.round(cyB))); c.setAttribute("r", String(d / 2));
                         c.setAttribute("fill", fill);
-                        c.setAttribute("stroke", h.on ? h.fg : (look?.text ?? "#2E3440"));
-                        c.setAttribute("stroke-width", "1.5");
+                        const bw = h.on ? Math.max(1, s.qtable.statBorderWidth) : s.qtable.statBorderWidth;
+                        if (bw > 0) {
+                            c.setAttribute("stroke", this.ink("qtable", "statBorderColor", s.qtable.statBorderColor || s.qtable.blockColor));
+                            c.setAttribute("stroke-width", String(bw));
+                        }
                         c.setAttribute("aria-hidden", "true");
                         parent.appendChild(c);
                         const v = s.qtable.statMode === "positive" ? b.positive * 100
@@ -1477,10 +1481,12 @@ export class Visual implements IVisual {
                         const etq = s.qtable.statMode === "mean" ? formatValue(this.host, v, "0.0")
                                   : s.qtable.statMode === "positive" ? this.pct(v / 100, 0)
                                   : this.signed(v);
-                        const fs = Math.max(8, Math.min(d * 0.38, bfs * 1.4));
-                        const ct = text(6 + d / 2, cyB + fs * 0.36, etq, fs, h.on ? h.fg : readable(fill), "middle");
-                        if (s.qtable.blockBold) { ct.setAttribute("font-weight", "700"); }
-                        ct.setAttribute("font-family", this.font("qtable", "blockFontFamily", s.qtable.blockFontFamily));
+                        // El tamaño elegido a mano nunca se sale del círculo.
+                        const cabe = (d - 4) / Math.max(1, etq.length * 0.56);
+                        const fs = Math.max(8, s.qtable.statFontSize > 0 ? Math.min(s.qtable.statFontSize, cabe, d * 0.7) : Math.min(d * 0.38, bfs * 1.4));
+                        const ct = text(6 + d / 2, Math.round(cyB) + fs * 0.36, etq, fs, h.on ? h.fg : (s.qtable.statColor || readable(fill)), "middle",
+                            this.isSet("qtable", "statFontFamily") ? fontStack(s.qtable.statFontFamily) : this.font("qtable", "blockFontFamily", s.qtable.blockFontFamily));
+                        if (s.qtable.statBold) { ct.setAttribute("font-weight", "700"); }
                         parent.appendChild(ct);
                         nx = 6 + d + 8;
                     }

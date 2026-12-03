@@ -138,6 +138,25 @@ class QuestionTableCard extends Card {
     statFill = new formattingSettings.ColorPicker({
         name: "statFill", displayNameKey: "Prop_QtableStatFill", value: { value: "#FFFFFF" }
     });
+    statFontFamily = new formattingSettings.FontPicker({
+        name: "statFontFamily", displayNameKey: "Prop_QtableStatFontFamily", value: FONT_STACK
+    });
+    // 0 = según el círculo. Color vacío = el que contrasta con el relleno (número) o el del texto (borde).
+    statFontSize = new formattingSettings.NumUpDown({
+        name: "statFontSize", displayNameKey: "Prop_QtableStatFontSize", value: 0
+    });
+    statColor = new formattingSettings.ColorPicker({
+        name: "statColor", displayNameKey: "Prop_QtableStatColor", value: { value: "" }
+    });
+    statBold = new formattingSettings.ToggleSwitch({
+        name: "statBold", displayNameKey: "Prop_QtableStatBold", value: false
+    });
+    statBorderColor = new formattingSettings.ColorPicker({
+        name: "statBorderColor", displayNameKey: "Prop_QtableStatBorderColor", value: { value: "" }
+    });
+    statBorderWidth = new formattingSettings.NumUpDown({
+        name: "statBorderWidth", displayNameKey: "Prop_QtableStatBorderWidth", value: 1
+    });
     questionAlign = new formattingSettings.AutoDropdown({
         name: "questionAlign", displayNameKey: "Prop_QtableQuestionAlign", value: "left"
     });
@@ -158,6 +177,8 @@ class QuestionTableCard extends Card {
     slices = [this.blockWidth, this.blockFill, this.blockOpacity, this.blockFontFamily,
               this.blockFontSize, this.blockColor, this.blockBold,
               this.statShow, this.statMode, this.statSize, this.statFill,
+              this.statFontFamily, this.statFontSize, this.statColor, this.statBold,
+              this.statBorderColor, this.statBorderWidth,
               this.questionAlign,
               this.questionFontFamily, this.questionFontSize, this.questionColor,
               this.separator];
@@ -474,6 +495,8 @@ export interface LikertSettings {
     colors: { negativeColor: string; positiveColor: string; neutralColor: string };
     qtable: { blockWidth: number; blockFill: boolean; blockOpacity: number;
               blockFontFamily: string; blockFontSize: number; blockColor: string; blockBold: boolean;
+              statFontFamily: string; statFontSize: number; statColor: string; statBold: boolean;
+              statBorderColor: string; statBorderWidth: number;
               statShow: boolean; statMode: "mean" | "positive" | "nps";
               statSize: number; statFill: string;
               questionAlign: "left" | "right"; questionFontFamily: string;
@@ -526,6 +549,12 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
             blockBold:          !!m.qtable.blockBold.value,
             blockColor:         color(m.qtable.blockColor, "#2E3440"),
             statShow:           !!m.qtable.statShow.value,
+            statFontFamily:     String(m.qtable.statFontFamily.value || FONT_STACK),
+            statFontSize:       clamp(m.qtable.statFontSize.value, 0, 28, 0),
+            statColor:          color(m.qtable.statColor, ""),
+            statBold:           !!m.qtable.statBold.value,
+            statBorderColor:    color(m.qtable.statBorderColor, ""),
+            statBorderWidth:    clamp(m.qtable.statBorderWidth.value, 0, 6, 1),
             statMode:           String(m.qtable.statMode.value ?? "mean") as any,
             statSize:           clamp(m.qtable.statSize.value, 16, 90, 34),
             statFill:           color(m.qtable.statFill, "#FFFFFF"),
@@ -643,7 +672,8 @@ export function sizesToPx(s: LikertSettings, w: number, h: number): LikertSettin
     const px = (pt: number) => ptToPx(pt) * k;
     return {
         ...s,
-        qtable:         { ...s.qtable, blockFontSize: px(s.qtable.blockFontSize), questionFontSize: px(s.qtable.questionFontSize) },
+        qtable:         { ...s.qtable, blockFontSize: px(s.qtable.blockFontSize), questionFontSize: px(s.qtable.questionFontSize),
+                          statFontSize: px(s.qtable.statFontSize) },
         labels:         { ...s.labels, fontSize: px(s.labels.fontSize) },
         boxes:          { ...s.boxes, fontSize: px(s.boxes.fontSize) },
         valueAxis:      { ...s.valueAxis, fontSize: px(s.valueAxis.fontSize) },

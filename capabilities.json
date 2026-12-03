@@ -422,6 +422,58 @@
             }
           }
         },
+        "statFontFamily": {
+          "displayName": "Score font",
+          "displayNameKey": "Prop_QtableStatFontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "statFontSize": {
+          "displayName": "Score text size (0 = automatic)",
+          "displayNameKey": "Prop_QtableStatFontSize",
+          "type": {
+            "numeric": true
+          }
+        },
+        "statColor": {
+          "displayName": "Score text color",
+          "displayNameKey": "Prop_QtableStatColor",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "statBold": {
+          "displayName": "Bold score",
+          "displayNameKey": "Prop_QtableStatBold",
+          "type": {
+            "bool": true
+          }
+        },
+        "statBorderColor": {
+          "displayName": "Circle border color",
+          "displayNameKey": "Prop_QtableStatBorderColor",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "statBorderWidth": {
+          "displayName": "Circle border width (px)",
+          "displayNameKey": "Prop_QtableStatBorderWidth",
+          "type": {
+            "numeric": true
+          }
+        },
         "questionAlign": {
           "displayName": "Question alignment",
           "displayNameKey": "Prop_QtableQuestionAlign",
