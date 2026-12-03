@@ -118,6 +118,7 @@
   "Prop_LegendPosition": "位置",
   "Enum_PosTop": "上",
   "Enum_PosBottom": "下",
+  "Prop_FontFamily": "フォント",
   "Prop_LegendFontSize": "文字サイズ (0 = ラベルと同じ)",
   "Prop_LegendColor": "テキストの色",
   "Obj_SmallMultiples": "スモール マルチプル",

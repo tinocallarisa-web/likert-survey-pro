@@ -6,7 +6,7 @@ Video: https://www.youtube.com/watch?v=SzSs3gFReaY | Full notes in docs/
 NEW IN 1.1.1 (fixes; no new roles, plans or privileges)
 All fetchMoreData segments are read, in Desktop too (window 1000, up to 20 more). Selections
 over 1,000 rows stay inside the visual, with a note. Text sizes in points; text shrinks in
-small visuals. Numbers use the host culture.
+small visuals. Font property on every text card. Numbers use the host culture.
 
 PLEASE READ FIRST - PRO PREVIEW
 Without a licence, IN EDIT MODE ONLY, Pro options render working under a "Pro preview"

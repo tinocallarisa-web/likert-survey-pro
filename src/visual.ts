@@ -530,21 +530,27 @@ export class Visual implements IVisual {
     /**
      * Grupos de Response con TODAS las filas. values.grouped() se queda con el primer bloque tras un Append
      * (comprobado en Desktop, 24-11-2026): las columnas se leen de categorical.values y se agrupan aquí igual que
-     * hace Power BI (columnas seguidas con la misma identidad). De grouped() solo salen nombre, identidad y objects.
+     * hace Power BI: columnas seguidas con el mismo nombre de respuesta; si una medida se repite, empieza otro grupo.
+     * NO se compara col.identity: en Desktop es un objeto distinto en cada columna y partía cada respuesta en dos
+     * (valor por un lado y orden por otro, visto el 03-12-2026). De grouped() solo salen nombre, identidad y objects.
      */
     private responseGroups(values: powerbi.DataViewValueColumns): any[] {
         const old: any[] = values.grouped ? values.grouped() : [];
+        const used = new Set<any>();
         const out: any[] = [];
-        let last: any = null;
+        let last: { gname: any; seen: Set<string>; g: any } | null = null;
         for (const col of values as any[]) {
-            const name = col.source?.groupName;
-            if (!last || last.ident !== col.identity || last.gname !== name) {
-                const base = (col.identity ? old.find(g => g.identity === col.identity) : undefined)
-                    ?? old.find(g => (g.name ?? null) === (name ?? null));
-                last = { ident: col.identity, gname: name,
-                         g: { ...(base ?? { name }), identity: col.identity ?? base?.identity, values: [] as any[] } };
+            const src = col.source ?? {};
+            const gname = src.groupName ?? null;
+            const measure = [src.queryName, src.displayName, Object.keys(src.roles ?? {}).join(",")].join("");
+            if (!last || last.gname !== gname || last.seen.has(measure)) {
+                const base = old.find(g => !used.has(g) && (g.name ?? null) === gname);
+                if (base) { used.add(base); }
+                last = { gname, seen: new Set(), g: { ...(base ?? { name: src.groupName }),
+                    identity: base?.identity ?? col.identity, values: [] as any[] } };
                 out.push(last);
             }
+            last.seen.add(measure);
             last.g.values.push(col);
         }
         return out.map(x => x.g);
@@ -912,7 +918,11 @@ export class Visual implements IVisual {
         const reliable = present.length === groups.length && per.every(p => p.ok) && distinct;
         // Suma: lo dice la consulta ("Sum(…)") o el cociente con un recuento. Caso real de Tino (18-11-2026):
         // Sum of ResponseOrder = código × 50 filas, constante por pregunta: 50, 100… 250.
-        const summed = groups.some(g => /^\s*Sum\s*\(/i.test(String(((g?.values as any[]) ?? [])
+        // Al pasar el campo de Suma a Mínimo, Power BI conserva el nombre de consulta "Sum(…)" (visto el 03-12-2026): si
+        // los números ya son códigos seguidos (1, 2, 3…), no hay nada que avisar.
+        const sorted = (present as number[]).slice().sort((a, b) => a - b);
+        const coded = reliable && scaleCodes(sorted).every((x, i) => x === sorted[i]);
+        const summed = !coded && groups.some(g => /^\s*Sum\s*\(/i.test(String(((g?.values as any[]) ?? [])
             .find(v => v?.source?.roles?.order)?.source?.queryName ?? ""))) || per.some(p => p.how === "ratio");
         return { ranks, reliable, varies: present.length > 0 && !reliable, summed, how: per.map(p => p.how) };
     }
@@ -1326,7 +1336,8 @@ export class Visual implements IVisual {
                     const tx = center ? g.centre : (showLeft ? 4 + pad : g.barLeft);
                     const label = p ?? "";
                     const tt = text(tx, titleFs + 2 + pad / 2, ellipsis(label, cw - 8, titleFs), titleFs,
-                        this.ink("smallMultiples", "titleColor", sm.titleColor || this.ink("qtable", "questionColor", s.qtable.questionColor)), center ? "middle" : "start");
+                        this.ink("smallMultiples", "titleColor", sm.titleColor || this.ink("qtable", "questionColor", s.qtable.questionColor)), center ? "middle" : "start",
+                        this.font("smallMultiples", "titleFontFamily", sm.titleFontFamily));
                     if (sm.titleBold) { tt.setAttribute("font-weight", "600"); }
                     this.subSelectable(tt, "smallMultiples", this.t("Obj_SmallMultiples", "Small multiples"), powerbi.visuals.SubSelectionStylesType.Text);
                     cell.appendChild(tt);
@@ -1558,7 +1569,7 @@ export class Visual implements IVisual {
                     // La cifra se encoge para caber en su tramo con aire a los lados; si ni al mínimo cabe, no se escribe.
                     const fs = Math.max(minText, Math.min(s.labels.fontSize, barH * 0.6, (width - 4) / (txt.length * 0.58)));
                     if (txt.length * fs * 0.58 <= width + 2) {
-                        const lbl = text(x + span / 2, by + barH / 2 + fs * 0.36, txt, fs, h.on ? h.fg : readable(sg.color), "middle");
+                        const lbl = text(x + span / 2, by + barH / 2 + fs * 0.36, txt, fs, h.on ? h.fg : readable(sg.color), "middle", this.font("labels", "fontFamily", s.labels.fontFamily));
                         lbl.setAttribute("pointer-events", "none");
                         bars.appendChild(lbl);
                     }
@@ -1571,7 +1582,7 @@ export class Visual implements IVisual {
                 let bx = g.barLeft + g.barW + 10;
                 if (g.showBoxes) {
                     parent.appendChild(text(bx + g.boxColW, cy + bfs * 0.36, this.boxTxt(row), bfs,
-                        this.ink("boxes", "textColor", s.boxes.textColor), "end"));
+                        this.ink("boxes", "textColor", s.boxes.textColor), "end", this.font("boxes", "fontFamily", s.boxes.fontFamily)));
                     bx += g.boxColW + 10;
                 }
                 if (g.showNps) {
@@ -1589,7 +1600,7 @@ export class Visual implements IVisual {
                     parent.appendChild(pill);
                     // El texto sigue a la luminancia del relleno: con un verde claro no se
                     // puede escribir en blanco, y el color lo elige el usuario.
-                    const nt = text(bx + pw / 2, cy + bfs * 0.36, this.npsTxt(row), bfs, h.on ? h.fg : readable(fondo), "middle");
+                    const nt = text(bx + pw / 2, cy + bfs * 0.36, this.npsTxt(row), bfs, h.on ? h.fg : readable(fondo), "middle", this.font("boxes", "fontFamily", s.boxes.fontFamily));
                     nt.setAttribute("font-weight", "600");
                     parent.appendChild(nt);
                 }
@@ -1627,7 +1638,7 @@ export class Visual implements IVisual {
                 const x = x0 + g.centre + sign * (p / 100) * (g.barW / 2);
                 // Las marcas de los extremos se alinean hacia dentro: centradas, el "100%" se cortaba en el borde.
                 const anchor = p >= 99.9 ? (sign < 0 ? "start" : "end") : "middle";
-                ag.appendChild(text(x, y + fs, p === 0 ? "0" : this.pct(p / 100, 0), fs, color, anchor));
+                ag.appendChild(text(x, y + fs, p === 0 ? "0" : this.pct(p / 100, 0), fs, color, anchor, this.font("valueAxis", "fontFamily", s.valueAxis.fontFamily)));
             }
         }
         this.subSelectable(ag, "valueAxis", this.t("Obj_ValueAxis", "Value axis"), powerbi.visuals.SubSelectionStylesType.Text);
@@ -1637,7 +1648,7 @@ export class Visual implements IVisual {
     private drawValueTitle(parent: SVGElement, cx: number, y: number, fs: number): void {
         const s = this.settings;
         const txt = s.valueAxis.titleText || this.t("UI_ValueAxisTitle", "% of responses (left: negative · right: positive)");
-        const t = text(cx, y, txt, fs, this.axisInk("valueAxis", s.valueAxis.color), "middle");
+        const t = text(cx, y, txt, fs, this.axisInk("valueAxis", s.valueAxis.color), "middle", this.font("valueAxis", "fontFamily", s.valueAxis.fontFamily));
         t.setAttribute("font-weight", "600");
         this.subSelectable(t, "valueAxis", this.t("Obj_ValueAxis", "Value axis"), powerbi.visuals.SubSelectionStylesType.Text);
         parent.appendChild(t);
@@ -1647,8 +1658,8 @@ export class Visual implements IVisual {
         const s = this.settings;
         const txt = s.categoryAxis.titleText || this.questionName;
         const izq = s.qtable.questionAlign === "left";
-        const t = text(x0 + (izq ? g.blockW + 6 : g.leftW - 6), y + fs + 2, ellipsis(txt, Math.max(60, g.qW + g.blockW), fs), fs,
-            this.axisInk("categoryAxis", s.categoryAxis.color), izq ? "start" : "end");
+        const t = text(x0 + (izq ? g.blockW + 6 : g.leftW - 6), y + fs + 2, ellipsis(txt, Math.max(izq ? 130 : 60, g.qW + g.blockW), fs), fs,
+            this.axisInk("categoryAxis", s.categoryAxis.color), izq ? "start" : "end", this.font("categoryAxis", "fontFamily", s.categoryAxis.fontFamily));
         t.setAttribute("font-weight", "600");
         this.subSelectable(t, "categoryAxis", this.t("Obj_CategoryAxis", "Category axis"), powerbi.visuals.SubSelectionStylesType.Text);
         parent.appendChild(t);
@@ -1672,6 +1683,7 @@ export class Visual implements IVisual {
         const h = this.hc();
         const lay = this.legendLayout(w, fs);
         const lg = el("g");
+        const family = this.font("legend", "fontFamily", s.legend.fontFamily);
         const color = h.on ? h.fg : (this.isSet("legend", "color") && s.legend.color ? s.legend.color
             : this.ink("labels", "textColor", s.labels.textColor));
         const maxLines = Math.max(1, Math.floor((legendH - 8) / (fs + 5)));
@@ -1682,7 +1694,7 @@ export class Visual implements IVisual {
             const swW = Math.min(14, Math.max(6, (w - 40 - (first.length + last.length) * fs * 0.58) / n));
             let x = 8;
             const y = y0 + 5;
-            lg.appendChild(text(x, y + 5.5 + fs * 0.36, ellipsis(first, w * 0.38, fs), fs, color, "start"));
+            lg.appendChild(text(x, y + 5.5 + fs * 0.36, ellipsis(first, w * 0.38, fs), fs, color, "start", family));
             x += Math.min(first.length * fs * 0.58, w * 0.38) + 6;
             this.responseLabels.forEach((lab, i) => {
                 const item = el("g");
@@ -1696,7 +1708,7 @@ export class Visual implements IVisual {
                 lg.appendChild(item);
             });
             x += n * swW + 6;
-            lg.appendChild(text(x, y + 5.5 + fs * 0.36, ellipsis(last, Math.max(30, w - x - 4), fs), fs, color, "start"));
+            lg.appendChild(text(x, y + 5.5 + fs * 0.36, ellipsis(last, Math.max(30, w - x - 4), fs), fs, color, "start", family));
             this.subSelectable(lg, "legend", this.t("Obj_Legend", "Legend"), powerbi.visuals.SubSelectionStylesType.Text);
             svg.appendChild(lg);
             return;
@@ -1714,7 +1726,7 @@ export class Visual implements IVisual {
             item.appendChild(sw);
             const pat = this.patternFor(i, this.responseColors[i]);
             if (pat) { const pr = rect(p.x, y, 11, 11, `url(#${pat})`); pr.setAttribute("rx", "2"); item.appendChild(pr); }
-            item.appendChild(text(p.x + 15, y + 5.5 + fs * 0.36, lab, fs, color, "start"));
+            item.appendChild(text(p.x + 15, y + 5.5 + fs * 0.36, lab, fs, color, "start", family));
             lg.appendChild(item);
         });
         this.subSelectable(lg, "legend", this.t("Obj_Legend", "Legend"), powerbi.visuals.SubSelectionStylesType.Text);
@@ -2166,14 +2178,17 @@ export class Visual implements IVisual {
                     fontColor: ref("qtable", "questionColor", this.t("Prop_QtableQuestionColor", "Question text color")) } as any;
             case "legend":
                 return { type: Text,
+                    fontFamily: ref("legend", "fontFamily", this.t("Prop_FontFamily", "Font")),
                     fontSize: ref("legend", "fontSize", this.t("Prop_LegendFontSize", "Text size (0 = as labels)")),
                     fontColor: ref("legend", "color", this.t("Prop_LegendColor", "Text color")) } as any;
             case "valueAxis":
                 return { type: Text,
+                    fontFamily: ref("valueAxis", "fontFamily", this.t("Prop_FontFamily", "Font")),
                     fontSize: ref("valueAxis", "fontSize", this.t("Prop_ValueAxisFontSize", "Text size")),
                     fontColor: ref("valueAxis", "color", this.t("Prop_ValueAxisColor", "Text color")) } as any;
             case "categoryAxis":
                 return { type: Text,
+                    fontFamily: ref("categoryAxis", "fontFamily", this.t("Prop_FontFamily", "Font")),
                     fontSize: ref("categoryAxis", "fontSize", this.t("Prop_CategoryAxisFontSize", "Title size")),
                     fontColor: ref("categoryAxis", "color", this.t("Prop_CategoryAxisColor", "Title color")) } as any;
             case "gridlines":
@@ -2181,6 +2196,7 @@ export class Visual implements IVisual {
             case "smallMultiples":
                 return { type: Text,
                     bold: ref("smallMultiples", "titleBold", this.t("Prop_SmTitleBold", "Bold title")),
+                    fontFamily: ref("smallMultiples", "titleFontFamily", this.t("Prop_FontFamily", "Font")),
                     fontSize: ref("smallMultiples", "titleSize", this.t("Prop_SmTitleSize", "Title size")),
                     fontColor: ref("smallMultiples", "titleColor", this.t("Prop_SmTitleColor", "Title color")) } as any;
             case "background":
@@ -2317,14 +2333,14 @@ function line(x1: number, y1: number, x2: number, y2: number, stroke: string, wi
     return l;
 }
 
-function text(x: number, y: number, content: string, size: number, color: string, anchor: string): SVGElement {
+function text(x: number, y: number, content: string, size: number, color: string, anchor: string, family: string = FONT_STACK): SVGElement {
     const t = el("text");
     t.setAttribute("x", String(x)); t.setAttribute("y", String(y));
     // tipografia: px (los ajustes ya llegan en px: sizesToPx)
     t.setAttribute("font-size", String(Math.max(minText, size)));
     t.setAttribute("fill", color);
     t.setAttribute("text-anchor", anchor);
-    t.setAttribute("font-family", FONT_STACK);
+    t.setAttribute("font-family", family);
     t.textContent = content;   // nunca innerHTML: es dato del usuario
     return t;
 }

@@ -118,6 +118,7 @@
   "Prop_LegendPosition": "位置",
   "Enum_PosTop": "顶部",
   "Enum_PosBottom": "底部",
+  "Prop_FontFamily": "字体",
   "Prop_LegendFontSize": "文字大小（0 = 与标签相同）",
   "Prop_LegendColor": "文本颜色",
   "Obj_SmallMultiples": "小型序列图",

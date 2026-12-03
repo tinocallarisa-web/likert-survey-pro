@@ -511,6 +511,15 @@
             "numeric": true
           }
         },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_FontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
         "fontSize": {
           "displayName": "Text size",
           "displayNameKey": "Prop_LabelsFontSize",
@@ -572,6 +581,15 @@
           "displayNameKey": "Prop_BoxesShowNps",
           "type": {
             "bool": true
+          }
+        },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_FontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
           }
         },
         "fontSize": {
@@ -738,6 +756,15 @@
             "text": true
           }
         },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_FontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
         "fontSize": {
           "displayName": "Text size",
           "displayNameKey": "Prop_ValueAxisFontSize",
@@ -774,6 +801,15 @@
           "displayNameKey": "Prop_CategoryAxisTitleText",
           "type": {
             "text": true
+          }
+        },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_FontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
           }
         },
         "fontSize": {
@@ -891,6 +927,15 @@
             ]
           }
         },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_FontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
         "fontSize": {
           "displayName": "Text size (0 = as labels)",
           "displayNameKey": "Prop_LegendFontSize",
@@ -927,6 +972,15 @@
           "displayNameKey": "Prop_SmGap",
           "type": {
             "numeric": true
+          }
+        },
+        "titleFontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "Prop_FontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
           }
         },
         "titleSize": {

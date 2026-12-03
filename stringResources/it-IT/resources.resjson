@@ -118,6 +118,7 @@
   "Prop_LegendPosition": "Posizione",
   "Enum_PosTop": "In alto",
   "Enum_PosBottom": "In basso",
+  "Prop_FontFamily": "Carattere",
   "Prop_LegendFontSize": "Dimensione testo (0 = come le etichette)",
   "Prop_LegendColor": "Colore testo",
   "Obj_SmallMultiples": "Multipli piccoli",

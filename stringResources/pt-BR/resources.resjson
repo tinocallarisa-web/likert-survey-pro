@@ -118,6 +118,7 @@
   "Prop_LegendPosition": "Posição",
   "Enum_PosTop": "Superior",
   "Enum_PosBottom": "Inferior",
+  "Prop_FontFamily": "Fonte",
   "Prop_LegendFontSize": "Tamanho do texto (0 = como os rótulos)",
   "Prop_LegendColor": "Cor do texto",
   "Obj_SmallMultiples": "Múltiplos pequenos",

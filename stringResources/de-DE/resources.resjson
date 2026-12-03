@@ -118,6 +118,7 @@
   "Prop_LegendPosition": "Position",
   "Enum_PosTop": "Oben",
   "Enum_PosBottom": "Unten",
+  "Prop_FontFamily": "Schriftart",
   "Prop_LegendFontSize": "Textgröße (0 = wie Beschriftungen)",
   "Prop_LegendColor": "Textfarbe",
   "Obj_SmallMultiples": "Kleine Vielfache",

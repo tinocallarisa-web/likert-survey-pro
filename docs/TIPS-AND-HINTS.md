@@ -144,6 +144,7 @@ is marked only inside the visual, and a note says so: select fewer segments or b
   size, patterns on the scale points.
 - **Text sizes** — in points, like the native visuals. Below 600 × 340 px all the text shrinks
   together, down to 60 %, and never below the minimum text size.
+- **Fonts** — every card with text has its own; until you choose one, it follows the style template.
 - **Background** — a colour behind the chart (empty = transparent).
 
 **On-object formatting.** With Power BI's on-object interaction on, click the bars, the

@@ -176,6 +176,9 @@ class LabelsCard extends Card {
     labelGap = new formattingSettings.NumUpDown({
         name: "labelGap", displayNameKey: "Prop_LabelsLabelGap", value: 8
     });
+    fontFamily = new formattingSettings.FontPicker({
+        name: "fontFamily", displayNameKey: "Prop_FontFamily", value: FONT_STACK
+    });
     fontSize = new formattingSettings.NumUpDown({
         name: "fontSize", displayNameKey: "Prop_LabelsFontSize", value: TEXT_DEFAULTS.dataLabel
     });
@@ -185,7 +188,7 @@ class LabelsCard extends Card {
     name = "labels";
     displayNameKey = "Obj_Labels";
     slices = [this.showValues, this.minSegment, this.decimals,
-              this.questionWidth, this.labelGap, this.fontSize, this.textColor];
+              this.questionWidth, this.labelGap, this.fontFamily, this.fontSize, this.textColor];
 }
 
 class BoxesCard extends Card {
@@ -197,6 +200,9 @@ class BoxesCard extends Card {
     });
     showNps = new formattingSettings.ToggleSwitch({
         name: "showNps", displayNameKey: "Prop_BoxesShowNps", value: false
+    });
+    fontFamily = new formattingSettings.FontPicker({
+        name: "fontFamily", displayNameKey: "Prop_FontFamily", value: FONT_STACK
     });
     fontSize = new formattingSettings.NumUpDown({
         name: "fontSize", displayNameKey: "Prop_BoxesFontSize", value: TEXT_DEFAULTS.dataLabel
@@ -212,7 +218,7 @@ class BoxesCard extends Card {
     });
     name = "boxes";
     displayNameKey = "Obj_Boxes";
-    slices = [this.show, this.size, this.showNps, this.fontSize, this.textColor,
+    slices = [this.show, this.size, this.showNps, this.fontFamily, this.fontSize, this.textColor,
               this.npsPositive, this.npsNegative];
 }
 
@@ -266,6 +272,9 @@ class ValueAxisCard extends Card {
     titleText = new formattingSettings.TextInput({
         name: "titleText", displayNameKey: "Prop_ValueAxisTitleText", value: "", placeholder: ""
     });
+    fontFamily = new formattingSettings.FontPicker({
+        name: "fontFamily", displayNameKey: "Prop_FontFamily", value: FONT_STACK
+    });
     fontSize = new formattingSettings.NumUpDown({
         name: "fontSize", displayNameKey: "Prop_ValueAxisFontSize", value: TEXT_DEFAULTS.axis
     });
@@ -274,7 +283,7 @@ class ValueAxisCard extends Card {
     });
     name = "valueAxis";
     displayNameKey = "Obj_ValueAxis";
-    slices = [this.show, this.showTitle, this.titleText, this.fontSize, this.color];
+    slices = [this.show, this.showTitle, this.titleText, this.fontFamily, this.fontSize, this.color];
 }
 
 class CategoryAxisCard extends Card {
@@ -284,6 +293,9 @@ class CategoryAxisCard extends Card {
     titleText = new formattingSettings.TextInput({
         name: "titleText", displayNameKey: "Prop_CategoryAxisTitleText", value: "", placeholder: ""
     });
+    fontFamily = new formattingSettings.FontPicker({
+        name: "fontFamily", displayNameKey: "Prop_FontFamily", value: FONT_STACK
+    });
     fontSize = new formattingSettings.NumUpDown({
         name: "fontSize", displayNameKey: "Prop_CategoryAxisFontSize", value: TEXT_DEFAULTS.axisTitle
     });
@@ -292,7 +304,7 @@ class CategoryAxisCard extends Card {
     });
     name = "categoryAxis";
     displayNameKey = "Obj_CategoryAxis";
-    slices = [this.showTitle, this.titleText, this.fontSize, this.color];
+    slices = [this.showTitle, this.titleText, this.fontFamily, this.fontSize, this.color];
 }
 
 class GridlinesCard extends Card {
@@ -323,6 +335,9 @@ class LegendCard extends Card {
     position = new formattingSettings.AutoDropdown({
         name: "position", displayNameKey: "Prop_LegendPosition", value: "bottom"
     });
+    fontFamily = new formattingSettings.FontPicker({
+        name: "fontFamily", displayNameKey: "Prop_FontFamily", value: FONT_STACK
+    });
     fontSize = new formattingSettings.NumUpDown({
         name: "fontSize", displayNameKey: "Prop_LegendFontSize", value: 0
     });
@@ -331,7 +346,7 @@ class LegendCard extends Card {
     });
     name = "legend";
     displayNameKey = "Obj_Legend";
-    slices = [this.show, this.position, this.fontSize, this.color];
+    slices = [this.show, this.position, this.fontFamily, this.fontSize, this.color];
 }
 
 class SmallMultiplesCard extends Card {
@@ -340,6 +355,9 @@ class SmallMultiplesCard extends Card {
     });
     gap = new formattingSettings.NumUpDown({
         name: "gap", displayNameKey: "Prop_SmGap", value: 8
+    });
+    titleFontFamily = new formattingSettings.FontPicker({
+        name: "titleFontFamily", displayNameKey: "Prop_FontFamily", value: FONT_STACK
     });
     titleSize = new formattingSettings.NumUpDown({
         name: "titleSize", displayNameKey: "Prop_SmTitleSize", value: TEXT_DEFAULTS.smTitle
@@ -364,7 +382,7 @@ class SmallMultiplesCard extends Card {
     });
     name = "smallMultiples";
     displayNameKey = "Obj_SmallMultiples";
-    slices = [this.columns, this.gap, this.titleSize, this.titleColor, this.titleBold, this.titleAlign,
+    slices = [this.columns, this.gap, this.titleFontFamily, this.titleSize, this.titleColor, this.titleBold, this.titleAlign,
               this.background, this.border, this.borderColor];
 }
 
@@ -449,17 +467,17 @@ export interface LikertSettings {
               questionAlign: "left" | "right"; questionFontFamily: string;
               questionFontSize: number; questionColor: string; separator: boolean };
     labels: { showValues: boolean; minSegment: number; decimals: number;
-              questionWidth: number; labelGap: number; fontSize: number; textColor: string };
-    boxes: { show: boolean; size: number; showNps: boolean; fontSize: number;
+              questionWidth: number; labelGap: number; fontFamily: string; fontSize: number; textColor: string };
+    boxes: { show: boolean; size: number; showNps: boolean; fontFamily: string; fontSize: number;
              textColor: string; npsPositive: string; npsNegative: string };
     benchmark: { show: boolean; value: number; color: string };
     layout: { rowHeightMode: "auto" | "fixed"; rowHeight: number;
               enableScroll: boolean; minRowHeight: number; segmentGap: number; rowGap: number };
-    valueAxis: { show: boolean; showTitle: boolean; titleText: string; fontSize: number; color: string };
-    categoryAxis: { showTitle: boolean; titleText: string; fontSize: number; color: string };
+    valueAxis: { show: boolean; showTitle: boolean; titleText: string; fontFamily: string; fontSize: number; color: string };
+    categoryAxis: { showTitle: boolean; titleText: string; fontFamily: string; fontSize: number; color: string };
     gridlines: { show: boolean; step: number; color: string; width: number; dashed: boolean };
-    legend: { show: boolean; position: "top" | "bottom"; fontSize: number; color: string };
-    smallMultiples: { columns: number; gap: number; titleSize: number; titleColor: string; titleBold: boolean;
+    legend: { show: boolean; position: "top" | "bottom"; fontFamily: string; fontSize: number; color: string };
+    smallMultiples: { columns: number; gap: number; titleFontFamily: string; titleSize: number; titleColor: string; titleBold: boolean;
                       titleAlign: "left" | "center"; background: string; border: boolean; borderColor: string };
     accessibility: { highContrast: "auto" | "on"; focusColor: string; focusWidth: number;
                      minTextSize: number; patterns: boolean };
@@ -510,6 +528,7 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
             decimals:      Math.round(clamp(m.labels.decimals.value, 0, 3, 0)),
             questionWidth: clamp(m.labels.questionWidth.value, 10, 60, 32),
             labelGap:      clamp(m.labels.labelGap.value, 0, 60, 8),
+            fontFamily: String(m.labels.fontFamily.value || FONT_STACK),
             fontSize:      clamp(m.labels.fontSize.value, 6, 24, TEXT_DEFAULTS.dataLabel),
             textColor:     color(m.labels.textColor, "#3B4252"),
         },
@@ -517,6 +536,7 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
             show:    !!m.boxes.show.value,
             size:    Math.round(clamp(parseFloat(String(m.boxes.size.value)), 1, 3, 2)),
             showNps: !!m.boxes.showNps.value,
+            fontFamily: String(m.boxes.fontFamily.value || FONT_STACK),
             fontSize:    clamp(m.boxes.fontSize.value, 6, 28, TEXT_DEFAULTS.dataLabel),
             textColor:   color(m.boxes.textColor, "#3B4252"),
             npsPositive: color(m.boxes.npsPositive, "#A3BE8C"),
@@ -539,12 +559,14 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
             show:      !!m.valueAxis.show.value,
             showTitle: !!m.valueAxis.showTitle.value,
             titleText: String(m.valueAxis.titleText.value ?? ""),
+            fontFamily: String(m.valueAxis.fontFamily.value || FONT_STACK),
             fontSize:  clamp(m.valueAxis.fontSize.value, 6, 24, TEXT_DEFAULTS.axis),
             color:     color(m.valueAxis.color, ""),
         },
         categoryAxis: {
             showTitle: !!m.categoryAxis.showTitle.value,
             titleText: String(m.categoryAxis.titleText.value ?? ""),
+            fontFamily: String(m.categoryAxis.fontFamily.value || FONT_STACK),
             fontSize:  clamp(m.categoryAxis.fontSize.value, 6, 24, TEXT_DEFAULTS.axisTitle),
             color:     color(m.categoryAxis.color, ""),
         },
@@ -558,12 +580,14 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
         legend: {
             show: !!m.legend.show.value,
             position: String(m.legend.position.value ?? "bottom") as any,
+            fontFamily: String(m.legend.fontFamily.value || FONT_STACK),
             fontSize: clamp(m.legend.fontSize.value, 0, 24, 0),
             color: color(m.legend.color, ""),
         },
         smallMultiples: {
             columns:     Math.round(clamp(m.smallMultiples.columns.value, 0, 12, 0)),
             gap:         clamp(m.smallMultiples.gap.value, 0, 60, 8),
+            titleFontFamily: String(m.smallMultiples.titleFontFamily.value || FONT_STACK),
             titleSize:   clamp(m.smallMultiples.titleSize.value, 6, 28, TEXT_DEFAULTS.smTitle),
             titleColor:  color(m.smallMultiples.titleColor, ""),
             titleBold:   !!m.smallMultiples.titleBold.value,

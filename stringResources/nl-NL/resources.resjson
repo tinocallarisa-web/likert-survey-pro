@@ -118,6 +118,7 @@
   "Prop_LegendPosition": "Positie",
   "Enum_PosTop": "Boven",
   "Enum_PosBottom": "Onder",
+  "Prop_FontFamily": "Lettertype",
   "Prop_LegendFontSize": "Tekstgrootte (0 = als labels)",
   "Prop_LegendColor": "Tekstkleur",
   "Obj_SmallMultiples": "Kleine veelvouden",

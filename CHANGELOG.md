@@ -14,6 +14,8 @@ Versioning follows `MAJOR.MINOR.PATCH.BUILD` in `pbiviz.json` and semver in `pac
   warning icon say how many were used.
 - **Selections of more than 1,000 rows** are marked only inside the visual, with a note, instead
   of filtering the other visuals with part of the rows.
+- The note asking to set *Scale order* to Minimum no longer appears when it already is.
+- The category axis title is no longer cut when the questions are short.
 
 ### Changed
 - **Text sizes are in points**, like the native visuals. The default sizes are new (9 pt for
@@ -24,6 +26,8 @@ Versioning follows `MAJOR.MINOR.PATCH.BUILD` in `pbiviz.json` and semver in `pac
 - The default font is the one shared by the TCViz visuals.
 
 ### Added
+- **Font** for the labels, Top/Bottom box and NPS, value axis, category axis title, legend and
+  small multiple titles. Until you choose one, they follow the font of the style template.
 - **Text shrinks with the visual**: below 600 × 340 px all the text gets smaller together, down
   to 60 %, and never below the minimum text size.
 - Bar figures shrink to fit a narrow segment before they are left out.

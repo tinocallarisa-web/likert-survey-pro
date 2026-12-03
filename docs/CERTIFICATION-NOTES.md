@@ -15,8 +15,10 @@
   selection is painted only inside the visual, with a visible note.
 - **Text**: sizes in points, converted to px when drawing; below 600 × 340 px all the text scales
   together (minimum 60 %, never under the minimum text size).
+- Font property (`formatting.fontFamily`) on labels, boxes, valueAxis, categoryAxis, legend and
+  smallMultiples.
 - Numbers and percentages use the host culture.
-- No change in `capabilities.json` roles, licensing, plans or privileges.
+- No change in roles, licensing, plans or privileges.
 
 ## What was new in 1.1.0.0
 
