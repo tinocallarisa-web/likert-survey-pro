@@ -1,4 +1,4 @@
-# Likert Survey Pro — Tips & Hints (v1.1.0.0)
+# Likert Survey Pro — Tips & Hints (v1.1.1.0)
 
 **TCViz** · support@tcviz.com
 Demo video: https://www.youtube.com/watch?v=SzSs3gFReaY
@@ -53,10 +53,13 @@ should snap into place. That is the proof the well is doing its job.
 is one row per respondent, group it first — in Power Query or with a measure. The visual
 does not pivot raw responses.
 
-**How many rows.** Power BI sends the rows (question × group × panel) in blocks of 1,000. In
-the Power BI service the visual asks for the next blocks, up to 21,000 rows; in Power BI
-Desktop it uses the first 1,000. If rows are left out, a note under the chart and the warning
+**How many rows.** Power BI sends the rows (question × group × panel) in blocks of 1,000,
+and the visual asks for the next blocks, in Desktop and in the service, up to 21,000 rows.
+If rows are left out, a note under the chart and the warning
 icon in the visual header say how many were used. Free and Pro have the same limits.
+
+**Large selections.** A click filters the other visuals with up to 1,000 rows. A larger selection
+is marked only inside the visual, and a note says so: select fewer segments or blocks.
 
 ---
 
@@ -139,6 +142,8 @@ icon in the visual header say how many were used. Free and Pro have the same lim
   alignment, panel background and border.
 - **Accessibility** — high contrast (Automatic or On), focus colour and width, minimum text
   size, patterns on the scale points.
+- **Text sizes** — in points, like the native visuals. Below 600 × 340 px all the text shrinks
+  together, down to 60 %, and never below the minimum text size.
 - **Background** — a colour behind the chart (empty = transparent).
 
 **On-object formatting.** With Power BI's on-object interaction on, click the bars, the
@@ -274,8 +279,15 @@ Scrolling is off and the rows do not fit at their height. Turn on *Scroll when r
 fit*, use *Row height: Automatic*, or make the visual taller.
 
 **"Showing the first N rows Power BI sent"**
-Your data has more rows than Power BI sends at once. In Power BI Desktop the visual uses the
-first 1,000; publish to the service, or reduce the rows (fewer questions, groups or panels).
+Your data has more rows than the visual can load (21,000), or Power BI stopped sending them.
+Reduce the rows: fewer questions, groups or panels.
+
+**"Too many rows to filter other visuals"**
+The selection has more than 1,000 rows, so it is marked only in this visual. Select fewer items.
+
+**The text looks larger since 1.1.1**
+Sizes are now in points, like the native visuals. A size typed by hand looks about a third
+larger: for the old 12, type 9.
 
 **A style or small multiples disappear in reading view**
 They are Pro. Without a licence they show only while you edit, under the watermark.

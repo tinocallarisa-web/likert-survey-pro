@@ -33,7 +33,7 @@
   <h1>Support — Likert Survey Pro</h1>
   <p><strong>Publisher:</strong> TCViz &nbsp;|&nbsp;
      <strong>Email:</strong> <a href="mailto:support@tcviz.com">support@tcviz.com</a> &nbsp;|&nbsp;
-     <strong>Version:</strong> 1.1.0.0</p>
+     <strong>Version:</strong> 1.1.1.0</p>
 
   <nav>
     <a href="changelog.html">Changelog</a>
@@ -45,8 +45,8 @@
 
   <!-- La página está completa sin JavaScript: el buscador solo oculta, nunca construye. -->
   <div class="search">
-    <label for="q" style="display:block;font-weight:600;margin-bottom:6px;">Search this page</label>
-    <input id="q" type="search" placeholder="neutral, scale order, NPS, colours, keyboard…"
+    <label for="docsearch" style="display:block;font-weight:600;margin-bottom:6px;">Search this page</label>
+    <input id="docsearch" type="search" placeholder="neutral, scale order, NPS, colours, keyboard…"
            autocomplete="off" aria-describedby="qcount" />
     <div class="count" id="qcount" aria-live="polite"></div>
   </div>
@@ -83,10 +83,13 @@
     <tr><td>Tooltips</td><td>Measure</td><td>Extra measures in the tooltip</td></tr>
   </table>
   <p>Limits: up to 30 scale points, and one row per question × group × panel. Power BI sends the
-     rows in blocks of 1,000; in the Power BI service the visual asks for the next blocks
-     (up to 21,000 rows). In Power BI Desktop it uses the first 1,000. When rows are left out, a
+     rows in blocks of 1,000, and the visual asks for the next blocks, in Power BI Desktop and in
+     the service (up to 21,000 rows). When rows are left out, a
      note under the chart and the warning icon in the visual header say how many were used —
      the chart is never cut silently. Free and Pro have the same limits.</p>
+  <p>A click filters the other visuals with up to 1,000 rows. A larger selection is marked only
+     inside this visual, and a note says so: select fewer segments or blocks.</p>
+  <p>Text sizes are in points, like the native visuals.</p>
 
   <h2>Format pane</h2>
   <table>
@@ -208,6 +211,16 @@
        shading stays, and the Top/Bottom and NPS columns are dropped before the bars shrink.
        Below about 200 × 140 px only the questions and the bars remain. The diverging bar is
        always the last thing to go.</p>
+    <p>The text adapts too: below 600 × 340 px all of it gets smaller together, down to 60 % of the
+       sizes you set, and never below <em>Accessibility → Minimum text size</em>. A figure that does
+       not fit its segment shrinks first and is left out only if it still does not fit.</p>
+  </details>
+
+  <details>
+    <summary>My text looks larger since version 1.1.1</summary>
+    <p>Sizes used to be in pixels and are now in points, like the native visuals. A size you typed
+       by hand keeps its number and looks about a third larger: 12 is now 12 pt (16 px). Type 9 to
+       get the old 12 back.</p>
   </details>
 
   <h3>Styles and formatting</h3>
@@ -302,7 +315,8 @@
         it. In high contrast the bars are drawn in the system colours with a pattern per scale
         point, so negative and positive answers stay apart without colour.</li>
     <li><strong>Focus colour and width</strong> of the keyboard outline.</li>
-    <li><strong>Minimum text size</strong> for every text the visual writes.</li>
+    <li><strong>Minimum text size</strong>, in points, for every text the visual writes, also when the
+        text shrinks in a small visual.</li>
     <li><strong>Patterns on scale points</strong> — hatching whose direction tells the side (negative
         or positive) and whose density tells the distance from neutral; the neutral point is dotted.
         The legend uses the same patterns.</li>
@@ -319,7 +333,7 @@
   <h2>Contact</h2>
   <p>Bugs and requests: <a href="https://github.com/tinocallarisa-web/likert-survey-pro/issues">GitHub issues</a>.
      Questions: <a href="https://github.com/tinocallarisa-web/likert-survey-pro/discussions">Discussions</a>
-     or <a href="mailto:support@tcviz.com">support@tcviz.com</a>.</p>
+     or <a href="mailto:support@tcviz.com">support@tcviz.com</a> — a person reads and replies.</p>
 
   <footer>
     TCViz — Likert Survey Pro. <a href="privacy.html">Privacy</a> ·
@@ -330,7 +344,7 @@
 // Buscador sin dependencias. Solo OCULTA secciones: si el script no carga, la página
 // sigue completa. Un buscador que construyera el contenido lo dejaría vacío al fallar.
 (function () {
-  var input = document.getElementById("q");
+  var input = document.getElementById("docsearch");
   var count = document.getElementById("qcount");
   if (!input) { return; }
 

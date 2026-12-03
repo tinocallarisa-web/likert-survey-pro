@@ -1,4 +1,4 @@
-# Website product page — Likert Survey Pro 1.1.0.0
+# Website product page — Likert Survey Pro 1.1.1.0
 
 Entry for `C:\tcviz\web\src\data.jsx` (array `PRODUCTS`, id `likert-survey-pro`). **Replace the
 current entry only when Microsoft publishes 1.1** (skill `tcviz-publicada`): until then the web
@@ -27,7 +27,7 @@ Corrections against the 1.0 entry, checked against the code:
     tagline: "Survey results read wrong on a normal stacked bar. Centre every bar on the neutral response and the answer is obvious.",
     category: "Analytics",
     price: 9.99,
-    version: "1.1.0.0",
+    version: "1.1.1.0",
     updated: "<fecha de publicación>",
     downloads: 0,
     rating: 0,
@@ -87,7 +87,8 @@ Corrections against the 1.0 entry, checked against the code:
       { title: "Comparing regions (Pro)", body: "Put region or team in Small multiples: every panel lists the same questions in the same order, so a row reads across the grid." }
     ],
     changelog: [
-      ["1.1.0.0", "<fecha de publicación>", "Row height, drilldown, axes and gridlines, Accessibility card, on-object formatting, setup guide, 12 languages; Pro small multiples and styles."],
+      ["1.1.1.0", "<fecha de publicación>", "All the rows are read above 1,000, in Desktop too; text sizes in points that shrink with the visual; numbers in the report language."],
+      ["1.1.0.0", "<fecha de publicación de la 1.1.0.0>", "Row height, drilldown, axes and gridlines, Accessibility card, on-object formatting, setup guide, 12 languages; Pro small multiples and styles."],
       ["1.0.0.1", "2026-10-02", "First published version."]
     ]
   },

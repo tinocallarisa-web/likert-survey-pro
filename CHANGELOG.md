@@ -5,6 +5,29 @@ Versioning follows `MAJOR.MINOR.PATCH.BUILD` in `pbiviz.json` and semver in `pac
 
 ---
 
+## [1.1.1.0] — 2026-12-03
+
+### Fixed
+- **More than 1,000 rows** (question × group × panel): questions could be missing or percentages
+  wrong once Power BI sent a second block. Every block is now read, and Power BI Desktop asks
+  for the next blocks too (up to 21,000 rows). If rows are still left out, the note and the
+  warning icon say how many were used.
+- **Selections of more than 1,000 rows** are marked only inside the visual, with a note, instead
+  of filtering the other visuals with part of the rows.
+
+### Changed
+- **Text sizes are in points**, like the native visuals. The default sizes are new (9 pt for
+  questions, blocks, labels and value axis; 10 pt for titles; 7 pt as the minimum). A size you
+  typed by hand keeps its number and looks about a third larger.
+- **Numbers and percentages follow the report language**: decimal separator, percent sign and
+  signed values.
+- The default font is the one shared by the TCViz visuals.
+
+### Added
+- **Text shrinks with the visual**: below 600 × 340 px all the text gets smaller together, down
+  to 60 %, and never below the minimum text size.
+- Bar figures shrink to fit a narrow segment before they are left out.
+
 ## [1.1.0.0] — 2026-11-19
 
 ### Added — free

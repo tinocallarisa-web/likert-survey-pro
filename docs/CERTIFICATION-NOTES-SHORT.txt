@@ -1,13 +1,12 @@
-Likert Survey Pro 1.1.0.0 GUID likertSurveyProTCViz976FC0D15EE24876A338A1A985F3B2BC
-Source (branch certification): github.com/tinocallarisa-web/likert-survey-pro
-Pages (support, privacy, terms): tinocallarisa-web.github.io/likert-survey-pro
-Video: youtube.com/watch?v=SzSs3gFReaY | Full notes in docs/
+Likert Survey Pro 1.1.1.0 GUID likertSurveyProTCViz976FC0D15EE24876A338A1A985F3B2BC
+Source (branch certification): https://github.com/tinocallarisa-web/likert-survey-pro
+Pages (support, privacy, terms): https://tinocallarisa-web.github.io/likert-survey-pro
+Video: https://www.youtube.com/watch?v=SzSs3gFReaY | Full notes in docs/
 
-NEW IN 1.1
-Row height (auto/fixed), drilldown on Question, value axis, axis titles, gridlines,
-Accessibility card, on-object formatting, setup guide, dynamic format strings, bookmarks
-(registerOnSelectCallback only repaints, no persistProperties), fetchMoreData (window 1000),
-12 languages. Pro: small multiples, six styles.
+NEW IN 1.1.1 (fixes; no new roles, plans or privileges)
+All fetchMoreData segments are read, in Desktop too (window 1000, up to 20 more). Selections
+over 1,000 rows stay inside the visual, with a note. Text sizes in points; text shrinks in
+small visuals. Numbers use the host culture.
 
 PLEASE READ FIRST - PRO PREVIEW
 Without a licence, IN EDIT MODE ONLY, Pro options render working under a "Pro preview"

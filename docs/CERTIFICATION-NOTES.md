@@ -1,12 +1,24 @@
-# Certification Notes — Likert Survey Pro v1.1.0.0
+# Certification Notes — Likert Survey Pro v1.1.1.0
 
 **Visual GUID:** `likertSurveyProTCViz976FC0D15EE24876A338A1A985F3B2BC`
 **Plan ID:** `likert-survey-pro-tcviz` (Service ID `tino_callarisa.likert-survey-pro.likert-survey-pro-tcviz`)
 **Publisher:** TCViz (support@tcviz.com)
-**Version:** 1.1.0.0 — feature release (published version: 1.0.0.1)
+**Version:** 1.1.1.0 — fixes (published version: 1.1.0.0)
 **Plans accepted:** `likert-survey-pro-tcviz` and the private plan `partner` (matched with `matchesPlan()`, Active or Warning)
 
-## What is new in 1.1.0.0
+## What is new in 1.1.1.0
+
+- **Fetch More Data**: measures are read from `categorical.values[i].values`, so every appended
+  segment counts (`values.grouped()` only returned part of them). `fetchMoreData(true)` is now
+  requested in Desktop too, up to 20 more segments of 1,000 rows.
+- **Selection**: up to 1,000 selection ids are sent to `selectionManager.select`; a larger
+  selection is painted only inside the visual, with a visible note.
+- **Text**: sizes in points, converted to px when drawing; below 600 × 340 px all the text scales
+  together (minimum 60 %, never under the minimum text size).
+- Numbers and percentages use the host culture.
+- No change in `capabilities.json` roles, licensing, plans or privileges.
+
+## What was new in 1.1.0.0
 
 Rendering events stay 1:1 (the fix of the 1.0.0.1 resubmission is kept): every host
 `update()` emits one `renderingStarted` and one `renderingFinished`/`renderingFailed`. The
@@ -30,7 +42,7 @@ current pair and returns. Verified in the simulator and with `node build-test.js
 - **Dynamic format strings**: `general.formatString` declared; read per value from
   `values[i].objects[r].general.formatString`, falling back to the column format.
 - **Fetch More Data**: categorical `window` of 1,000 rows, `fetchMoreData(true)` up to 20 more
-  segments in the service; a note and `displayWarningIcon` when rows are left out.
+  segments; a note and `displayWarningIcon` when rows are left out.
 - **Setup guide** (edit mode only, `persistProperties` only on button clicks), start screen
   with links opened by `host.launchUrl` on click, Report theme and six collection styles (Pro).
 - **12 languages**: every role, card, property and enumeration item has a `displayNameKey`;
@@ -323,9 +335,8 @@ literally in the label with no alert.
    to the position of each response in the order Power BI supplies, which is alphabetical
    unless the model sorts it. It is documented prominently in the support page; detecting it
    is not possible from the data alone.
-2. **Fetch More Data in Power BI Desktop.** As in Treemap by TCViz, the visual uses the first
-   1,000 rows in Desktop and asks for more only in the service; in both cases a note and the
-   warning icon say how many rows were used.
+2. **21,000 rows.** The visual asks for at most 20 more segments of 1,000 rows; beyond that, a
+   note and the warning icon say how many rows were used.
 
 ---
 ## Build Verification Checklist

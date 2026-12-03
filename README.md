@@ -1,7 +1,7 @@
 # Likert Survey Pro
 
 Diverging stacked bars for Likert and survey data, centred on the neutral response.
-Version 1.1.0.0.
+Version 1.1.1.0.
 
 **Built for Microsoft certification: no network access.** `privileges` is `[]`: the visual makes no HTTP
 requests, opens no sockets, stores nothing and needs no companion service. No data leaves
@@ -31,8 +31,8 @@ the report.
 > model with **Sort by column** works too, but that needs the model configured; the well
 > keeps it inside the visual.
 
-Rows (question × group × panel) arrive in blocks of 1,000; in the service the visual requests
-more (up to 21,000), in Desktop it uses the first 1,000, and a note says when rows were left out.
+Rows (question × group × panel) arrive in blocks of 1,000; the visual requests more, in Desktop and
+in the service (up to 21,000), and a note says when rows were left out.
 
 ## Free vs Pro
 
