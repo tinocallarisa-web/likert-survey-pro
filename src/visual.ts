@@ -66,6 +66,19 @@ const STYLE_TOKENS: Record<string, StyleTokens> = {
 
 interface ProFeature { id: string; label: string; }
 
+/**
+ * Tope de identidades por selección: con miles, select() revienta Power BI Desktop (RangeError, comprobado en el
+ * Donut). Por encima no se llama: la selección se dibuja solo aquí y una nota lo dice (como Line Chart).
+ */
+const MAX_SELECT_IDS = 1000;
+
+/** Calcula una vez y solo si hace falta: las identidades de miles de filas no se crean hasta que se usan. */
+function once<T>(make: () => T): () => T {
+    let v: T | undefined;
+    let done = false;
+    return () => { if (!done) { v = make(); done = true; } return v as T; };
+}
+
 interface Segment {
     responseIndex: number;
     label: string;
@@ -188,6 +201,8 @@ export class Visual implements IVisual {
     private fetchRounds = 0;
     private truncatedAt = 0;
     private readonly MAX_FETCH_ROUNDS = 20;
+    /** La selección pasa de MAX_SELECT_IDS filas: se ve solo en este visual, con aviso (0 = no). */
+    private localOnly = 0;
 
     constructor(options: VisualConstructorOptions) {
         this.host = options.host;
@@ -256,7 +271,7 @@ export class Visual implements IVisual {
             if (!this.canInteract) { return; }
             const seg = (e.target as Element)?.closest?.("[data-seg]") as any;
             const ids: ISelectionId[] = seg?.__seg?.ids ?? [];
-            this.selectionManager.showContextMenu(ids.length ? ids[0] : ({} as ISelectionId), { x: e.clientX, y: e.clientY });
+            this.selectionManager.showContextMenu(ids.length === 1 ? ids[0] : ({} as ISelectionId), { x: e.clientX, y: e.clientY });
         };
         this.svg.addEventListener("contextmenu", onContext);
         this.svg.addEventListener("click", (e: MouseEvent) => this.onClick(e));
@@ -267,6 +282,7 @@ export class Visual implements IVisual {
         // Power BI descarta la selección restaurada (Org Chart, 11-10-2026).
         this.selectionManager.registerOnSelectCallback((ids: ISelectionId[]) => {
             this.selUnits = new Map();
+            this.localOnly = 0;
             this.restoredIds = ids || [];
             this.paintSelection();
         });
@@ -281,11 +297,6 @@ export class Visual implements IVisual {
     private get canInteract(): boolean {
         const h: any = this.host;
         return (h.hostCapabilities?.allowInteractions ?? h.allowInteractions) !== false;
-    }
-
-    private get isDesktop(): boolean {
-        const env = Number((this.host as any)?.hostEnv);
-        return isFinite(env) && env > 0 ? (env & 4) !== 0 : false;
     }
 
     private get culture(): string { return (this.host as any).locale; }
@@ -496,20 +507,46 @@ export class Visual implements IVisual {
         }
     }
 
-    /** Fetch More Data: el mapeo entrega las filas por ventanas; se piden las siguientes (no en Desktop). */
+    /**
+     * Fetch More Data: el mapeo entrega las filas por bloques de 1.000 (Response agrupa los valores: 30 respuestas ×
+     * 1.000 filas = los 30.000 puntos de Power BI); se piden los siguientes, también en Desktop.
+     */
     private streamSegments(options: VisualUpdateOptions, dv: DataView): boolean {
         const op = (options as any).operationKind;
         if (op !== 1 && op !== 2) { this.lastFetchCount = 0; this.fetchRounds = 0; }
         this.truncatedAt = 0;
         if (!dv.metadata?.segment) { return false; }
         const loaded = dv.categorical?.categories?.[0]?.values?.length ?? 0;
-        if (!this.isDesktop && loaded > this.lastFetchCount && this.fetchRounds < this.MAX_FETCH_ROUNDS) {
+        if (loaded > this.lastFetchCount && this.fetchRounds < this.MAX_FETCH_ROUNDS) {
             this.lastFetchCount = loaded;
             this.fetchRounds++;
-            if (this.host.fetchMoreData(true)) { return true; }
+            try { if (this.host.fetchMoreData(true)) { return true; } } catch { /* sin fetchMoreData: se dibuja lo recibido */ }
         }
         this.truncatedAt = loaded;
         return false;
+    }
+
+    /**
+     * Grupos de Response con TODAS las filas. values.grouped() se queda con el primer bloque tras un Append
+     * (comprobado en Desktop, 24-11-2026): las columnas se leen de categorical.values y se agrupan aquí igual que
+     * hace Power BI (columnas seguidas con la misma identidad). De grouped() solo salen nombre, identidad y objects.
+     */
+    private responseGroups(values: powerbi.DataViewValueColumns): any[] {
+        const old: any[] = values.grouped ? values.grouped() : [];
+        const out: any[] = [];
+        let last: any = null;
+        for (const col of values as any[]) {
+            const name = col.source?.groupName;
+            if (!last || last.ident !== col.identity || last.gname !== name) {
+                const base = (col.identity ? old.find(g => g.identity === col.identity) : undefined)
+                    ?? old.find(g => (g.name ?? null) === (name ?? null));
+                last = { ident: col.identity, gname: name,
+                         g: { ...(base ?? { name }), identity: col.identity ?? base?.identity, values: [] as any[] } };
+                out.push(last);
+            }
+            last.g.values.push(col);
+        }
+        return out.map(x => x.g);
     }
 
     /** Lo que el usuario ha pedido y el tier gratuito no da. Se calcula ANTES de apagarlo. */
@@ -626,7 +663,7 @@ export class Visual implements IVisual {
         if (!qCols.length) { qCols = [cat.categories[0]]; }
         const gCol = cat.categories.find(c => c.source.roles?.["group"]);
         const pCol = cat.categories.find(c => c.source.roles?.["panel"]);
-        const groups = this.sortByScaleOrder(cat.values.grouped ? cat.values.grouped() : []);
+        const groups = this.sortByScaleOrder(this.responseGroups(cat.values));
         const proNow = this.proActive;
         const s = this.settings;
         // Niveles de Question (drilldown expandido o varios campos) como en la 1.0: con dos o más, el
@@ -652,7 +689,12 @@ export class Visual implements IVisual {
         this.responseIds = kept.map(g => this.host.createSelectionIdBuilder()
             .withSeries(cat.values, g).createSelectionId());
 
-        const n = qCols[0].values.length;
+        // Cada fila tiene al menos un valor: si ninguna columna llega al final, faltan datos. Se dibujan las filas
+        // completas y la nota lo dice, en vez de enseñar preguntas a cero o porcentajes falsos.
+        const total0 = qCols[0].values.length;
+        const have = (cat.values as any[]).reduce((m: number, c: any) => Math.max(m, c?.values?.length ?? 0), 0);
+        const n = Math.min(total0, have);
+        if (n < total0) { this.truncatedAt = n; }
         const negN = Math.max(0, Math.min(s.scale.negativeCount, kept.length));
         const neutralIdx = s.scale.neutralMode === "split" ? negN : -1;
         this.negN = negN; this.neutralIdx = neutralIdx;
@@ -666,8 +708,13 @@ export class Visual implements IVisual {
 
         // Una fila por pregunta (× bloque × panel). Sin small multiples, los paneles se SUMAN:
         // el resultado gratuito es correcto, con todas las identidades de cada tramo.
-        interface Acc { row: QuestionRow; v: number[]; ids: ISelectionId[][]; hl: boolean[]; fmt: (string | undefined)[];
+        interface Acc { row: QuestionRow; v: number[]; idx: number[]; hl: boolean[]; fmt: (string | undefined)[];
                         tips: Map<string, { num: number | null; txt: string; fmt: string | undefined }>[] }
+        const idsOf = (idx: number[], g: any): ISelectionId[] => idx.map(i => {
+            let b = this.host.createSelectionIdBuilder();
+            for (const c of allCats) { b = b.withCategory(c, i); }
+            return (g ? b.withSeries(cat.values, g) : b).createSelectionId();
+        });
         const accs = new Map<string, Acc>();
         const order: Acc[] = [];
         for (let i = 0; i < n; i++) {
@@ -682,22 +729,22 @@ export class Visual implements IVisual {
             const key = (panel ?? "") + "\u0002" + qKey;
             let a = accs.get(key);
             if (!a) {
+                const idx: number[] = [];
+                const rowIds = once(() => idsOf(idx, null));
                 a = {
                     row: {
                         key, qKey, question, group, panel, total: 0, segments: [], negShare: 0, posShare: 0,
-                        topBox: 0, bottomBox: 0, mean: 0, ids: [],
+                        topBox: 0, bottomBox: 0, mean: 0, get ids() { return rowIds(); },
                         groupSelectionId: bCol ? this.host.createSelectionIdBuilder().withCategory(bCol, i).createSelectionId() : null,
                         // El color del bloque llega en los objects de su propia columna.
                         groupColor: bCol ? (((bCol as any).objects?.[i]?.qtable?.blockFillColor?.solid?.color) || null) : null,
                     },
-                    v: kept.map(() => 0), ids: kept.map(() => []), hl: kept.map(() => false),
+                    v: kept.map(() => 0), idx, hl: kept.map(() => false),
                     fmt: kept.map(() => undefined), tips: kept.map(() => new Map()),
                 };
                 accs.set(key, a); order.push(a);
             }
-            let rb = this.host.createSelectionIdBuilder();
-            for (const c of allCats) { rb = rb.withCategory(c, i); }
-            a.row.ids.push(rb.createSelectionId());
+            a.idx.push(i);
             kept.forEach((g, gi) => {
                 const col = valueCol(g);
                 const v = Number(col?.values?.[i] ?? 0) || 0;
@@ -706,9 +753,6 @@ export class Visual implements IVisual {
                 // F11: cadena de formato dinámica por valor; si no llega, la de la columna.
                 const f = col?.objects?.[i]?.general?.formatString;
                 a.fmt[gi] = (typeof f === "string" && f) ? f : (a.fmt[gi] ?? this.formatOf(col));
-                let b = this.host.createSelectionIdBuilder();
-                for (const c of allCats) { b = b.withCategory(c, i); }
-                a.ids[gi].push(b.withSeries(cat.values, g).createSelectionId());
                 (g.values as any[]).filter(v2 => v2?.source?.roles?.tooltips).forEach(v2 => {
                     const nm = v2.source.displayName || "";
                     const raw = v2.values?.[i];
@@ -742,10 +786,11 @@ export class Visual implements IVisual {
                 a.tips[gi].forEach((tv, nm) => {
                     tip.push({ displayName: nm, value: tv.num !== null ? this.fmt(tv.num, tv.fmt) : tv.txt });
                 });
+                const segIds = once(() => idsOf(a.idx, g));
                 r.segments.push({
                     responseIndex: gi, label: this.responseLabels[gi], value: v,
                     share: total ? v / total : 0, color: this.responseColors[gi],
-                    ids: a.ids[gi], key: r.key + "\u0003" + gi, fmt: a.fmt[gi], tooltip: tip,
+                    get ids() { return segIds(); }, key: r.key + "\u0003" + gi, fmt: a.fmt[gi], tooltip: tip,
                     highlighted: !hasHl || a.hl[gi]
                 });
             });
@@ -872,6 +917,9 @@ export class Visual implements IVisual {
             `V${i}[${r(v.source)}] "${v.source.displayName}" ${v.source.queryName}${v.source.isMeasure ? " M" : ""} g=${v.source.groupName ?? "-"}`).join(" | ");
         const md = (dv.metadata?.columns || []).map(c => `${c.displayName}[${r(c)}]`).join(", ");
         const grouped = cat.values.grouped ? cat.values.grouped() : [];
+        const F = `filas cat=${cat.categories[0].values.length} values=${(cat.values as any[])[0]?.values?.length} grouped=${cat.values.grouped?.()[0]?.values?.[0]?.values?.length}`
+            + ` conDato values=${this.debugFilled(cat.values as any[])} grouped=${this.debugFilled((cat.values.grouped?.() ?? []).reduce((a: any[], x: any) => a.concat(x.values), []))}`
+            + ` rondas=${this.fetchRounds} cortado=${this.truncatedAt} segment=${!!dv.metadata?.segment}`;
         const G = `grouped=${!!cat.values.grouped} grupos=${grouped.length} [${grouped.map(g => String(g.name)).join(", ")}] cols/grupo=${grouped[0]?.values?.length ?? 0}`
             + ` roles/grupo=${(grouped[0]?.values as any[] ?? []).map(v => r(v.source)).join(",")}`;
         const info = this.orderInfo(kept);
@@ -889,10 +937,17 @@ export class Visual implements IVisual {
             return `${String(g.name)}: O=${idx.map(i => oc?.values?.[i]).join("/")} V=${idx.map(i => vc?.values?.[i]).join("/")}`
                 + ` ${info.how[k]} score=${this.responseScores[k]}`;
         }).join(" · ");
-        return `${C} ‖ ${V} ‖ md: ${md} ‖ ${G} ‖ bloque1 "${b?.name ?? "-"}" (${rowsB.length} preg, filas ${idx.join(",")})`
+        return `${F} ‖ ${C} ‖ ${V} ‖ md: ${md} ‖ ${G} ‖ bloque1 "${b?.name ?? "-"}" (${rowsB.length} preg, filas ${idx.join(",")})`
             + ` fiable=${info.reliable} aviso=${this.orderVaries} suma=${info.summed} media=${b ? b.mean.toFixed(2) : "-"}`
             + ` boxes.size guardado=${JSON.stringify(dv.metadata?.objects?.["boxes"]?.["size"] ?? null)} usado=${this.settings.boxes.size}`
             + ` neutral=${this.settings.scale.neutralMode} negN=${this.negN}: ${pts}`;
+    }
+
+    /** Última fila con algún valor (diagnóstico de los bloques). */
+    private debugFilled(cols: any[]): number {
+        let m = 0;
+        cols.forEach(c => { for (let i = (c?.values?.length ?? 0) - 1; i >= m; i--) { if (c.values[i] !== null && c.values[i] !== undefined) { m = i + 1; break; } } });
+        return m;
     }
 
     /** Texto seleccionable arriba del visual, para copiarlo y pegarlo tal cual. */
@@ -1665,6 +1720,9 @@ export class Visual implements IVisual {
         if (this.truncatedAt) {
             msgs.push(this.t("UI_Truncated", "Showing the first {0} rows Power BI sent.").replace("{0}", String(this.truncatedAt)));
         }
+        if (this.localOnly && this.selUnits.size) {
+            msgs.push(this.t("UI_LocalSel", "Too many rows to filter other visuals ({0}) — select fewer items").replace("{0}", String(this.localOnly)));
+        }
         if (!this.proActive && this.attemptedPro.length && !this.editing) {
             msgs.push(this.t("UI_ReadingFree", "Pro features not applied in reading view:") + " " + this.attemptedPro.map(w => w.label).join(", "));
         }
@@ -1697,9 +1755,8 @@ export class Visual implements IVisual {
         const host: any = this.host;
         if (typeof host.displayWarningIcon !== "function") { return; }
         if (this.truncatedAt && this.hasData) {
-            host.displayWarningIcon(this.t("UI_WarnTitle", "Likert Survey Pro"), (this.isDesktop
-                ? this.t("UI_WarnRowsDesktop", "In Power BI Desktop the visual uses the first rows Power BI sends: publish to the service to use them all.")
-                : this.t("UI_WarnRows", "Power BI sent only part of the rows: the chart reflects the rows received.")) + " (" + this.truncatedAt + ")");
+            host.displayWarningIcon(this.t("UI_WarnTitle", "Likert Survey Pro"),
+                this.t("UI_WarnRows", "Power BI sent only part of the rows: the chart reflects the rows received.") + " (" + this.truncatedAt + ")");
         } else if (typeof host.hideWarningIcon === "function") { host.hideWarningIcon(); }
     }
 
@@ -1713,7 +1770,7 @@ export class Visual implements IVisual {
                 const sg: Segment = (node as any).__seg;
                 svc.show({
                     dataItems: sg.tooltip,
-                    identities: sg.ids,
+                    identities: sg.ids.slice(0, MAX_SELECT_IDS),
                     coordinates: [(ev as MouseEvent).clientX ?? r.left + r.width / 2,
                                   (ev as MouseEvent).clientY ?? r.top],
                     isTouchEvent: false
@@ -1744,9 +1801,7 @@ export class Visual implements IVisual {
             return;
         }
         if (!this.canInteract) { return; }
-        this.selUnits = new Map(); this.restoredIds = [];
-        this.selectionManager.clear().then(() => this.paintSelection());
-        this.paintSelection();
+        this.clearSelection();
     }
 
     /** Una pregunta en todos los paneles: sus filas, todas. */
@@ -1774,7 +1829,26 @@ export class Visual implements IVisual {
         this.restoredIds = [];
         const all: ISelectionId[] = [];
         next.forEach(v => all.push(...v));
-        (all.length ? this.selectionManager.select(all, false) : this.selectionManager.clear()).then(() => this.paintSelection());
+        const before = this.localOnly;
+        this.localOnly = all.length > MAX_SELECT_IDS ? all.length : 0;
+        (all.length && !this.localOnly ? this.selectionManager.select(all, false) : this.selectionManager.clear()).then(() => this.paintSelection());
+        if (before !== this.localOnly) { this.repaintNote(); }
+        this.paintSelection();
+    }
+
+    /** La nota ocupa su línea al pie: al aparecer o irse hay que recolocar el gráfico, sin perder el foco. */
+    private repaintNote(): void {
+        if (!this.lastOptions) { return; }
+        const focused = !!(document.activeElement as any)?.closest?.("[data-seg]");
+        this.run(this.lastOptions, false);
+        if (focused) { (this.svg.querySelectorAll("[data-seg]")[this.focusIndex] as any)?.focus?.(); }
+    }
+
+    /** Vaciar la selección (clic en el fondo o Escape). */
+    private clearSelection(): void {
+        this.selUnits = new Map(); this.restoredIds = [];
+        if (this.localOnly) { this.localOnly = 0; this.repaintNote(); }
+        this.selectionManager.clear().then(() => this.paintSelection());
         this.paintSelection();
     }
 
@@ -1792,7 +1866,8 @@ export class Visual implements IVisual {
         const keys = new Set(sel.map(id => this.keyOf(id)));
         // Un marcador puede devolver la identidad con otra forma que la del clic: equals en los dos sentidos.
         const eq = (a: any, b: any) => !!(a?.equals?.(b) || b?.equals?.(a));
-        const hit = (ids: ISelectionId[]) => ids.some(a => keys.has(this.keyOf(a))) || ids.some(a => sel.some(b => eq(a, b)));
+        const hit = (ids: ISelectionId[]) => ids.some(a => keys.has(this.keyOf(a)))
+            || (ids.length * sel.length <= 20000 && ids.some(a => sel.some(b => eq(a, b))));
         const active = units.size > 0 || sel.length > 0;
         this.svg.querySelectorAll("[data-seg]").forEach(node => {
             const sg: Segment = (node as any).__seg;
@@ -1849,9 +1924,7 @@ export class Visual implements IVisual {
                 return;
             case "Escape":
                 if (!this.canInteract) { return; }
-                this.selUnits = new Map(); this.restoredIds = [];
-                this.selectionManager.clear().then(() => this.paintSelection());
-                this.paintSelection();
+                this.clearSelection();
                 return;
             case "F10":
             case "ContextMenu":
@@ -1859,7 +1932,7 @@ export class Visual implements IVisual {
                     e.preventDefault();
                     const r = segs[cur].getBoundingClientRect();
                     const ids: ISelectionId[] = (segs[cur] as any).__seg.ids;
-                    this.selectionManager.showContextMenu(ids.length ? ids[0] : ({} as ISelectionId),
+                    this.selectionManager.showContextMenu(ids.length === 1 ? ids[0] : ({} as ISelectionId),
                         { x: r.left + r.width / 2, y: r.top + r.height });
                 }
                 return;

@@ -70,6 +70,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_HideLabels": "Ocultar etiquetas",
         "UI_HideLegend": "Ocultar leyenda",
         "UI_HideTitle": "Ocultar título",
+        "UI_LocalSel": "Demasiadas filas para filtrar otros visuales ({0}): selecciona menos elementos",
         "UI_NoticeMany": "Likert Survey Pro: {0} forman parte del plan Pro y se muestran como vista previa con marca de agua.",
         "UI_NoticeOne": "Likert Survey Pro: {0} forma parte del plan Pro y se muestra como vista previa con marca de agua.",
         "UI_OrderSummed": "El orden de la escala se está sumando: pon su agregación en Mínimo para que cada punto conserve su código.",
@@ -86,8 +87,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_TipValue": "Valor",
         "UI_Truncated": "Se muestran las primeras {0} filas que envió Power BI.",
         "UI_ValueAxisTitle": "% de respuestas (izquierda: negativas · derecha: positivas)",
-        "UI_WarnRows": "Power BI solo ha enviado parte de las filas: el gráfico refleja las filas recibidas.",
-        "UI_WarnRowsDesktop": "En Power BI Desktop el visual usa las primeras filas que envía Power BI: publica en el servicio para usarlas todas."
+        "UI_WarnRows": "Power BI solo ha enviado parte de las filas: el gráfico refleja las filas recibidas."
     },
     "pt-BR": {
         "Feat_benchmark": "a linha de referência",
@@ -155,6 +155,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_HideLabels": "Ocultar rótulos",
         "UI_HideLegend": "Ocultar legenda",
         "UI_HideTitle": "Ocultar título",
+        "UI_LocalSel": "Demasiadas linhas para filtrar outros visuais ({0}) — selecione menos itens",
         "UI_NoticeMany": "Likert Survey Pro: {0} fazem parte do plano Pro e aparecem como pré-visualização com marca d’água.",
         "UI_NoticeOne": "Likert Survey Pro: {0} faz parte do plano Pro e aparece como pré-visualização com marca d’água.",
         "UI_OrderSummed": "A ordem da escala está sendo somada: defina a agregação como Mínimo para que cada ponto mantenha o seu código.",
@@ -171,8 +172,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_TipValue": "Valor",
         "UI_Truncated": "Mostrando as primeiras {0} linhas enviadas pelo Power BI.",
         "UI_ValueAxisTitle": "% de respostas (esquerda: negativas · direita: positivas)",
-        "UI_WarnRows": "O Power BI enviou só parte das linhas: o gráfico reflete as linhas recebidas.",
-        "UI_WarnRowsDesktop": "No Power BI Desktop o visual usa as primeiras linhas que o Power BI envia: publique no serviço para usar todas."
+        "UI_WarnRows": "O Power BI enviou só parte das linhas: o gráfico reflete as linhas recebidas."
     },
     "fr-FR": {
         "Feat_benchmark": "la ligne de référence",
@@ -238,6 +238,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_HideLabels": "Masquer les étiquettes",
         "UI_HideLegend": "Masquer la légende",
         "UI_HideTitle": "Masquer le titre",
+        "UI_LocalSel": "Trop de lignes pour filtrer les autres visuels ({0}) — sélectionnez moins d’éléments",
         "UI_NoticeMany": "Likert Survey Pro : {0} font partie du plan Pro, affichés en aperçu filigrané.",
         "UI_NoticeOne": "Likert Survey Pro : {0} fait partie du plan Pro, affiché en aperçu filigrané.",
         "UI_OrderSummed": "L’ordre de l’échelle est additionné : réglez son agrégation sur Minimum pour que chaque point garde son code.",
@@ -254,8 +255,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_TipValue": "Valeur",
         "UI_Truncated": "Affichage des {0} premières lignes envoyées par Power BI.",
         "UI_ValueAxisTitle": "% des réponses (gauche : négatives · droite : positives)",
-        "UI_WarnRows": "Power BI n’a envoyé qu’une partie des lignes : le graphique reflète les lignes reçues.",
-        "UI_WarnRowsDesktop": "Dans Power BI Desktop, le visuel utilise les premières lignes envoyées par Power BI : publiez dans le service pour toutes les utiliser."
+        "UI_WarnRows": "Power BI n’a envoyé qu’une partie des lignes : le graphique reflète les lignes reçues."
     },
     "de-DE": {
         "Feat_benchmark": "die Referenzlinie",
@@ -323,6 +323,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_HideLabels": "Beschriftungen ausblenden",
         "UI_HideLegend": "Legende ausblenden",
         "UI_HideTitle": "Titel ausblenden",
+        "UI_LocalSel": "Zu viele Zeilen, um andere Visuals zu filtern ({0}) – wählen Sie weniger Elemente aus",
         "UI_NoticeMany": "Likert Survey Pro: {0} gehören zum Pro-Plan und werden als Vorschau mit Wasserzeichen angezeigt.",
         "UI_NoticeOne": "Likert Survey Pro: {0} gehört zum Pro-Plan und wird als Vorschau mit Wasserzeichen angezeigt.",
         "UI_OrderSummed": "Die Skalenreihenfolge wird summiert: Aggregation auf Minimum stellen, damit jeder Skalenpunkt seinen Code behält.",
@@ -339,8 +340,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_TipValue": "Wert",
         "UI_Truncated": "Es werden die ersten {0} Zeilen angezeigt, die Power BI gesendet hat.",
         "UI_ValueAxisTitle": "% der Antworten (links: negativ · rechts: positiv)",
-        "UI_WarnRows": "Power BI hat nur einen Teil der Zeilen gesendet: Das Diagramm zeigt die empfangenen Zeilen.",
-        "UI_WarnRowsDesktop": "In Power BI Desktop verwendet das Visual die ersten Zeilen, die Power BI sendet: Veröffentlichen Sie im Dienst, um alle zu nutzen."
+        "UI_WarnRows": "Power BI hat nur einen Teil der Zeilen gesendet: Das Diagramm zeigt die empfangenen Zeilen."
     },
     "it-IT": {
         "Feat_benchmark": "la linea di riferimento",
@@ -407,6 +407,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_HideLabels": "Nascondi etichette",
         "UI_HideLegend": "Nascondi legenda",
         "UI_HideTitle": "Nascondi titolo",
+        "UI_LocalSel": "Troppe righe per filtrare gli altri oggetti visivi ({0}) — seleziona meno elementi",
         "UI_NoticeMany": "Likert Survey Pro: {0} fanno parte del piano Pro e sono mostrati come anteprima con filigrana.",
         "UI_NoticeOne": "Likert Survey Pro: {0} fa parte del piano Pro ed è mostrato come anteprima con filigrana.",
         "UI_OrderSummed": "L’ordine della scala viene sommato: imposta l’aggregazione su Minimo perché ogni punto mantenga il suo codice.",
@@ -423,8 +424,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_TipValue": "Valore",
         "UI_Truncated": "Vengono mostrate le prime {0} righe inviate da Power BI.",
         "UI_ValueAxisTitle": "% di risposte (sinistra: negative · destra: positive)",
-        "UI_WarnRows": "Power BI ha inviato solo una parte delle righe: il grafico riflette le righe ricevute.",
-        "UI_WarnRowsDesktop": "In Power BI Desktop l’oggetto visivo usa le prime righe inviate da Power BI: pubblica nel servizio per usarle tutte."
+        "UI_WarnRows": "Power BI ha inviato solo una parte delle righe: il grafico riflette le righe ricevute."
     },
     "nl-NL": {
         "Feat_benchmark": "de referentielijn",
@@ -490,6 +490,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_HideLabels": "Labels verbergen",
         "UI_HideLegend": "Legenda verbergen",
         "UI_HideTitle": "Titel verbergen",
+        "UI_LocalSel": "Te veel rijen om andere visuals te filteren ({0}) — selecteer minder items",
         "UI_NoticeMany": "Likert Survey Pro: {0} horen bij het Pro-abonnement en worden getoond als voorbeeld met watermerk.",
         "UI_NoticeOne": "Likert Survey Pro: {0} hoort bij het Pro-abonnement en wordt getoond als voorbeeld met watermerk.",
         "UI_OrderSummed": "De schaalvolgorde wordt opgeteld: zet de aggregatie op Minimum zodat elk schaalpunt zijn eigen code houdt.",
@@ -506,8 +507,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_TipValue": "Waarde",
         "UI_Truncated": "De eerste {0} rijen die Power BI stuurde, worden getoond.",
         "UI_ValueAxisTitle": "% van de antwoorden (links: negatief · rechts: positief)",
-        "UI_WarnRows": "Power BI heeft slechts een deel van de rijen gestuurd: de grafiek toont de ontvangen rijen.",
-        "UI_WarnRowsDesktop": "In Power BI Desktop gebruikt de visual de eerste rijen die Power BI stuurt: publiceer naar de service om ze allemaal te gebruiken."
+        "UI_WarnRows": "Power BI heeft slechts een deel van de rijen gestuurd: de grafiek toont de ontvangen rijen."
     },
     "pl-PL": {
         "Feat_benchmark": "linia odniesienia",
@@ -575,6 +575,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_HideLabels": "Ukryj etykiety",
         "UI_HideLegend": "Ukryj legendę",
         "UI_HideTitle": "Ukryj tytuł",
+        "UI_LocalSel": "Za dużo wierszy, by filtrować inne wizualizacje ({0}) — zaznacz mniej elementów",
         "UI_NoticeMany": "Likert Survey Pro: {0} należą do planu Pro i są pokazane jako podgląd ze znakiem wodnym.",
         "UI_NoticeOne": "Likert Survey Pro: {0} należy do planu Pro i jest pokazane jako podgląd ze znakiem wodnym.",
         "UI_OrderSummed": "Kolejność skali jest sumowana: ustaw agregację na Minimum, aby każdy punkt skali zachował swój kod.",
@@ -591,8 +592,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_TipValue": "Wartość",
         "UI_Truncated": "Pokazano pierwsze {0} wierszy wysłanych przez Power BI.",
         "UI_ValueAxisTitle": "% odpowiedzi (lewo: negatywne · prawo: pozytywne)",
-        "UI_WarnRows": "Power BI wysłał tylko część wierszy: wykres pokazuje otrzymane wiersze.",
-        "UI_WarnRowsDesktop": "W Power BI Desktop wizualizacja używa pierwszych wierszy wysłanych przez Power BI: opublikuj w usłudze, aby użyć wszystkich."
+        "UI_WarnRows": "Power BI wysłał tylko część wierszy: wykres pokazuje otrzymane wiersze."
     },
     "ja-JP": {
         "Feat_benchmark": "基準線",
@@ -660,6 +660,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_HideLabels": "ラベルを非表示",
         "UI_HideLegend": "凡例を非表示",
         "UI_HideTitle": "タイトルを非表示",
+        "UI_LocalSel": "他のビジュアルをフィルターするには行が多すぎます ({0}) — 選択を減らしてください",
         "UI_NoticeMany": "Likert Survey Pro: {0} は Pro プランの機能で、透かし付きのプレビューとして表示されます。",
         "UI_NoticeOne": "Likert Survey Pro: {0} は Pro プランの機能で、透かし付きのプレビューとして表示されます。",
         "UI_OrderSummed": "尺度の順序が合計されています。各点が自分のコードを保つよう、集計を「最小」にしてください。",
@@ -676,8 +677,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_TipValue": "値",
         "UI_Truncated": "Power BI が送信した最初の {0} 行を表示しています。",
         "UI_ValueAxisTitle": "回答の % (左: 否定 · 右: 肯定)",
-        "UI_WarnRows": "Power BI が送ったのは行の一部です。グラフは受け取った行を反映しています。",
-        "UI_WarnRowsDesktop": "Power BI Desktop では、Power BI が送る最初の行だけを使います。すべて使うにはサービスに発行してください。"
+        "UI_WarnRows": "Power BI が送ったのは行の一部です。グラフは受け取った行を反映しています。"
     },
     "zh-CN": {
         "Feat_benchmark": "基准线",
@@ -745,6 +745,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_HideLabels": "隐藏标签",
         "UI_HideLegend": "隐藏图例",
         "UI_HideTitle": "隐藏标题",
+        "UI_LocalSel": "行数过多，无法筛选其他视觉对象（{0}）— 请少选一些项目",
         "UI_NoticeMany": "Likert Survey Pro：{0} 属于 Pro 计划，以带水印的预览显示。",
         "UI_NoticeOne": "Likert Survey Pro：{0} 属于 Pro 计划，以带水印的预览显示。",
         "UI_OrderSummed": "量表顺序正在求和：请将其聚合设为“最小值”，使每个量表点保留自己的代码。",
@@ -761,8 +762,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_TipValue": "值",
         "UI_Truncated": "显示 Power BI 发送的前 {0} 行。",
         "UI_ValueAxisTitle": "回答占比 %（左：负面 · 右：正面）",
-        "UI_WarnRows": "Power BI 只发送了部分行：图表反映收到的行。",
-        "UI_WarnRowsDesktop": "在 Power BI Desktop 中，视觉对象使用 Power BI 发送的前几行：发布到服务即可使用全部行。"
+        "UI_WarnRows": "Power BI 只发送了部分行：图表反映收到的行。"
     },
     "ko-KR": {
         "Feat_benchmark": "기준선",
@@ -830,6 +830,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_HideLabels": "레이블 숨기기",
         "UI_HideLegend": "범례 숨기기",
         "UI_HideTitle": "제목 숨기기",
+        "UI_LocalSel": "다른 시각적 개체를 필터링하기에는 행이 너무 많습니다({0}). 항목을 더 적게 선택하세요.",
         "UI_NoticeMany": "Likert Survey Pro: {0}은(는) Pro 플랜 기능이며 워터마크가 있는 미리 보기로 표시됩니다.",
         "UI_NoticeOne": "Likert Survey Pro: {0}은(는) Pro 플랜 기능이며 워터마크가 있는 미리 보기로 표시됩니다.",
         "UI_OrderSummed": "척도 순서가 합산되고 있습니다. 각 점이 자기 코드를 유지하도록 집계를 최소값으로 설정하세요.",
@@ -846,8 +847,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_TipValue": "값",
         "UI_Truncated": "Power BI가 보낸 처음 {0}개 행을 표시합니다.",
         "UI_ValueAxisTitle": "응답 %(왼쪽: 부정 · 오른쪽: 긍정)",
-        "UI_WarnRows": "Power BI가 행의 일부만 보냈습니다. 차트는 받은 행을 반영합니다.",
-        "UI_WarnRowsDesktop": "Power BI Desktop에서는 Power BI가 보낸 처음 행을 사용합니다. 모두 사용하려면 서비스에 게시하세요."
+        "UI_WarnRows": "Power BI가 행의 일부만 보냈습니다. 차트는 받은 행을 반영합니다."
     },
     "pt-PT": {
         "Feat_benchmark": "a linha de referência",
@@ -915,6 +915,7 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_HideLabels": "Ocultar rótulos",
         "UI_HideLegend": "Ocultar legenda",
         "UI_HideTitle": "Ocultar título",
+        "UI_LocalSel": "Demasiadas linhas para filtrar outros visuais ({0}) — selecione menos itens",
         "UI_NoticeMany": "Likert Survey Pro: {0} fazem parte do plano Pro e aparecem como pré-visualização com marca d’água.",
         "UI_NoticeOne": "Likert Survey Pro: {0} faz parte do plano Pro e aparece como pré-visualização com marca d’água.",
         "UI_OrderSummed": "A ordem da escala está sendo somada: defina a agregação como Mínimo para que cada ponto mantenha o seu código.",
@@ -931,7 +932,6 @@ export const STRINGS: Record<string, Record<string, string>> = {
         "UI_TipValue": "Valor",
         "UI_Truncated": "Mostrando as primeiras {0} linhas enviadas pelo Power BI.",
         "UI_ValueAxisTitle": "% de respostas (esquerda: negativas · direita: positivas)",
-        "UI_WarnRows": "O Power BI enviou só parte das linhas: o gráfico reflete as linhas recebidas.",
-        "UI_WarnRowsDesktop": "No Power BI Desktop o visual usa as primeiras linhas que o Power BI envia: publique no serviço para usar todas."
+        "UI_WarnRows": "O Power BI enviou só parte das linhas: o gráfico reflete as linhas recebidas."
     }
 };

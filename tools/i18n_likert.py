@@ -22,6 +22,8 @@ LK = {
     "中立の回答を中心にしたリッカート・アンケート用の発散型積み上げ横棒。ドリルダウン、軸とグリッド線、アクセシビリティ オプション、12 言語。Pro では Top/Bottom box、NPS、基準線、グループ、スモール マルチプル、スタイルを追加。ネットワーク アクセスなし。",
     "以中立回答为中心的李克特和调查数据发散堆积条形图。支持向下钻取、坐标轴和网格线、辅助功能选项和 12 种语言；Pro 增加 Top/Bottom box、NPS、基准线、分组、小型序列图和样式。无网络访问。",
     "중립 응답을 중심으로 한 리커트·설문 데이터용 발산형 누적 막대. 드릴다운, 축과 눈금선, 접근성 옵션, 12개 언어. Pro는 Top/Bottom box, NPS, 기준선, 그룹, 작은 배수, 스타일을 추가합니다. 네트워크 액세스 없음."],
+# avisos 1.1.1
+"Too many rows to filter other visuals ({0}) — select fewer items": ["Demasiadas filas para filtrar otros visuales ({0}): selecciona menos elementos", "Demasiadas linhas para filtrar outros visuais ({0}) — selecione menos itens", "Trop de lignes pour filtrer les autres visuels ({0}) — sélectionnez moins d’éléments", "Zu viele Zeilen, um andere Visuals zu filtern ({0}) – wählen Sie weniger Elemente aus", "Troppe righe per filtrare gli altri oggetti visivi ({0}) — seleziona meno elementi", "Te veel rijen om andere visuals te filteren ({0}) — selecteer minder items", "Za dużo wierszy, by filtrować inne wizualizacje ({0}) — zaznacz mniej elementów", "他のビジュアルをフィルターするには行が多すぎます ({0}) — 選択を減らしてください", "行数过多，无法筛选其他视觉对象（{0}）— 请少选一些项目", "다른 시각적 개체를 필터링하기에는 행이 너무 많습니다({0}). 항목을 더 적게 선택하세요."],
 # roles
 "Question": ["Pregunta", "Pergunta", "Question", "Frage", "Domanda", "Vraag", "Pytanie", "質問", "问题", "질문"],
 "Response": ["Respuesta", "Resposta", "Réponse", "Antwort", "Risposta", "Antwoord", "Odpowiedź", "回答", "回答", "응답"],
