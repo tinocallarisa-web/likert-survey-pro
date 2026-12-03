@@ -1220,13 +1220,14 @@ export class Visual implements IVisual {
         const notesPre = this.noteMessages(0);
         const noteH = notesPre.length ? 16 : 0;
         const topLegend = legendOn && s.legend.position === "top";
-        const topH = (topLegend ? legendH : 0) + catH;
-        const bottomH = (multi ? 0 : tickH) + vTitleH + (legendOn && !topLegend ? legendH : 0);
+        const topH = Math.ceil((topLegend ? legendH : 0) + catH);
+        const bottomH = Math.ceil((multi ? 0 : tickH) + vTitleH + (legendOn && !topLegend ? legendH : 0));
         this.topHost.style.display = topH ? "block" : "none";
         this.topHost.style.height = topH + "px";
         this.bottomHost.style.display = bottomH ? "block" : "none";
         this.bottomHost.style.height = bottomH + "px";
-        this.bottomHost.style.bottom = noteH + "px";
+        // Por arriba y en píxel entero: anclada abajo, un visual con alto decimal desenfocaba toda la banda.
+        this.bottomHost.style.top = (Math.floor(h) - noteH - bottomH) + "px";
         this.scrollHost.style.top = topH + "px";
         this.scrollHost.style.bottom = (bottomH + noteH) + "px";
         const availH = Math.max(h - topH - bottomH - noteH, 10);
@@ -1302,7 +1303,7 @@ export class Visual implements IVisual {
                 : { ...probe, blockW: 0, qW: 0, leftW: 0, showLeft: false, barLeft: 4, barW, centre: 4 + barW / 2 };
             const cellH = (availH - gap * (gridRows - 1)) / gridRows;
             const titleFs = Math.max(minText, sm.titleSize);
-            const titleH = size === "s" ? 0 : titleFs + 8;
+            const titleH = size === "s" ? 0 : Math.ceil(titleFs + 8);
             const ptick = s.valueAxis.show && size !== "s" ? axFs + 6 : 0;
             const fitH = (cellH - titleH - ptick - topPad - botPad) / Math.max(rowsAll, 1);
             const rowH = Math.min(rowHeightFor(fitH, false), Math.max(floorH, fitH));
@@ -1316,8 +1317,8 @@ export class Visual implements IVisual {
                 const c = i % cols, rI = Math.floor(i / cols);
                 const showLeft = c === 0;
                 const cw = cellW(c);
-                const x = cellX(c);
-                const y = rI * (cellH + gap);
+                const x = Math.round(cellX(c));
+                const y = Math.round(rI * (cellH + gap));
                 const rows = this.rowsFor(p).slice(0, fits);
                 const g = geomAt(c);
                 if (showLeft && i === 0) { geomFirst = g; }
@@ -1478,14 +1479,14 @@ export class Visual implements IVisual {
                                   : this.signed(v);
                         const fs = Math.max(8, Math.min(d * 0.38, bfs * 1.4));
                         const ct = text(6 + d / 2, cyB + fs * 0.36, etq, fs, h.on ? h.fg : readable(fill), "middle");
-                        ct.setAttribute("font-weight", "700");
+                        if (s.qtable.blockBold) { ct.setAttribute("font-weight", "700"); }
                         ct.setAttribute("font-family", this.font("qtable", "blockFontFamily", s.qtable.blockFontFamily));
                         parent.appendChild(ct);
                         nx = 6 + d + 8;
                     }
                     const bt = text(nx, cyB + bfs * 0.36, ellipsis(nombre, g.blockW - nx - 4, bfs), bfs,
                         this.ink("qtable", "blockColor", s.qtable.blockColor), "start");
-                    bt.setAttribute("font-weight", "600");
+                    if (s.qtable.blockBold) { bt.setAttribute("font-weight", "600"); }
                     bt.setAttribute("font-family", this.font("qtable", "blockFontFamily", s.qtable.blockFontFamily));
                     parent.appendChild(bt);
                 }
@@ -1601,7 +1602,7 @@ export class Visual implements IVisual {
                     // El texto sigue a la luminancia del relleno: con un verde claro no se
                     // puede escribir en blanco, y el color lo elige el usuario.
                     const nt = text(bx + pw / 2, cy + bfs * 0.36, this.npsTxt(row), bfs, h.on ? h.fg : readable(fondo), "middle", this.font("boxes", "fontFamily", s.boxes.fontFamily));
-                    nt.setAttribute("font-weight", "600");
+                    if (s.boxes.npsBold) { nt.setAttribute("font-weight", "600"); }
                     parent.appendChild(nt);
                 }
             }
@@ -1621,7 +1622,8 @@ export class Visual implements IVisual {
         const h = this.hc();
         if (h.on) { return h.fg; }
         if (this.isSet(obj, "color") && value) { return value; }
-        return this.dimInk();
+        // Mismo color que el resto del texto: el gris secundario del tema, en letra pequeña, se leía borroso.
+        return this.look?.axis ?? this.ink("labels", "textColor", this.settings.labels.textColor);
     }
 
     /** Marcas del eje de valores: la parte de respuestas a cada lado del centro (0 en el centro). */
@@ -1649,7 +1651,7 @@ export class Visual implements IVisual {
         const s = this.settings;
         const txt = s.valueAxis.titleText || this.t("UI_ValueAxisTitle", "% of responses (left: negative · right: positive)");
         const t = text(cx, y, txt, fs, this.axisInk("valueAxis", s.valueAxis.color), "middle", this.font("valueAxis", "fontFamily", s.valueAxis.fontFamily));
-        t.setAttribute("font-weight", "600");
+        if (s.valueAxis.titleBold) { t.setAttribute("font-weight", "600"); }
         this.subSelectable(t, "valueAxis", this.t("Obj_ValueAxis", "Value axis"), powerbi.visuals.SubSelectionStylesType.Text);
         parent.appendChild(t);
     }
@@ -1660,7 +1662,7 @@ export class Visual implements IVisual {
         const izq = s.qtable.questionAlign === "left";
         const t = text(x0 + (izq ? g.blockW + 6 : g.leftW - 6), y + fs + 2, ellipsis(txt, Math.max(izq ? 130 : 60, g.qW + g.blockW), fs), fs,
             this.axisInk("categoryAxis", s.categoryAxis.color), izq ? "start" : "end", this.font("categoryAxis", "fontFamily", s.categoryAxis.fontFamily));
-        t.setAttribute("font-weight", "600");
+        if (s.categoryAxis.titleBold) { t.setAttribute("font-weight", "600"); }
         this.subSelectable(t, "categoryAxis", this.t("Obj_CategoryAxis", "Category axis"), powerbi.visuals.SubSelectionStylesType.Text);
         parent.appendChild(t);
     }
@@ -2188,6 +2190,7 @@ export class Visual implements IVisual {
                     fontColor: ref("valueAxis", "color", this.t("Prop_ValueAxisColor", "Text color")) } as any;
             case "categoryAxis":
                 return { type: Text,
+                    bold: ref("categoryAxis", "titleBold", this.t("Prop_SmTitleBold", "Bold title")),
                     fontFamily: ref("categoryAxis", "fontFamily", this.t("Prop_FontFamily", "Font")),
                     fontSize: ref("categoryAxis", "fontSize", this.t("Prop_CategoryAxisFontSize", "Title size")),
                     fontColor: ref("categoryAxis", "color", this.t("Prop_CategoryAxisColor", "Title color")) } as any;
@@ -2335,7 +2338,8 @@ function line(x1: number, y1: number, x2: number, y2: number, stroke: string, wi
 
 function text(x: number, y: number, content: string, size: number, color: string, anchor: string, family: string = FONT_STACK): SVGElement {
     const t = el("text");
-    t.setAttribute("x", String(x)); t.setAttribute("y", String(y));
+    // Píxel entero: con decimales el navegador suaviza la línea base y el texto pequeño sale borroso.
+    t.setAttribute("x", String(Math.round(x))); t.setAttribute("y", String(Math.round(y)));
     // tipografia: px (los ajustes ya llegan en px: sizesToPx)
     t.setAttribute("font-size", String(Math.max(minText, size)));
     t.setAttribute("fill", color);

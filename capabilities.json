@@ -354,6 +354,13 @@
             }
           }
         },
+        "blockBold": {
+          "displayName": "Bold block name",
+          "displayNameKey": "Prop_QtableBlockBold",
+          "type": {
+            "bool": true
+          }
+        },
         "blockColor": {
           "displayName": "Block text color",
           "displayNameKey": "Prop_QtableBlockColor",
@@ -612,6 +619,13 @@
             }
           }
         },
+        "npsBold": {
+          "displayName": "Bold NPS",
+          "displayNameKey": "Prop_BoxesNpsBold",
+          "type": {
+            "bool": true
+          }
+        },
         "npsPositive": {
           "displayName": "NPS positive color",
           "displayNameKey": "Prop_BoxesNpsPositive",
@@ -749,6 +763,13 @@
             "bool": true
           }
         },
+        "titleBold": {
+          "displayName": "Bold title",
+          "displayNameKey": "Prop_SmTitleBold",
+          "type": {
+            "bool": true
+          }
+        },
         "titleText": {
           "displayName": "Title text (empty = automatic)",
           "displayNameKey": "Prop_ValueAxisTitleText",
@@ -792,6 +813,13 @@
         "showTitle": {
           "displayName": "Title",
           "displayNameKey": "Prop_CategoryAxisShowTitle",
+          "type": {
+            "bool": true
+          }
+        },
+        "titleBold": {
+          "displayName": "Bold title",
+          "displayNameKey": "Prop_SmTitleBold",
           "type": {
             "bool": true
           }

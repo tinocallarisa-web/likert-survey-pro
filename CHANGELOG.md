@@ -24,10 +24,13 @@ Versioning follows `MAJOR.MINOR.PATCH.BUILD` in `pbiviz.json` and semver in `pac
 - **Numbers and percentages follow the report language**: decimal separator, percent sign and
   signed values.
 - The default font is the one shared by the TCViz visuals.
+- **NPS and the axis titles are no longer bold by default**, and both axes use the same text colour
+  as the rest of the visual. Text is placed on whole pixels, so small sizes look sharper.
 
 ### Added
 - **Font** for the labels, Top/Bottom box and NPS, value axis, category axis title, legend and
   small multiple titles. Until you choose one, they follow the font of the style template.
+- **Bold** on or off for NPS, the axis titles and the block names.
 - **Text shrinks with the visual**: below 600 × 340 px all the text gets smaller together, down
   to 60 %, and never below the minimum text size.
 - Bar figures shrink to fit a narrow segment before they are left out.

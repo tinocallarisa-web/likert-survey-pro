@@ -120,6 +120,9 @@ class QuestionTableCard extends Card {
     blockFontSize = new formattingSettings.NumUpDown({
         name: "blockFontSize", displayNameKey: "Prop_QtableBlockFontSize", value: TEXT_DEFAULTS.table
     });
+    blockBold = new formattingSettings.ToggleSwitch({
+        name: "blockBold", displayNameKey: "Prop_QtableBlockBold", value: true
+    });
     blockColor = new formattingSettings.ColorPicker({
         name: "blockColor", displayNameKey: "Prop_QtableBlockColor", value: { value: "#2E3440" }
     });
@@ -153,7 +156,7 @@ class QuestionTableCard extends Card {
     name = "qtable";
     displayNameKey = "Obj_Qtable";
     slices = [this.blockWidth, this.blockFill, this.blockOpacity, this.blockFontFamily,
-              this.blockFontSize, this.blockColor,
+              this.blockFontSize, this.blockColor, this.blockBold,
               this.statShow, this.statMode, this.statSize, this.statFill,
               this.questionAlign,
               this.questionFontFamily, this.questionFontSize, this.questionColor,
@@ -210,6 +213,9 @@ class BoxesCard extends Card {
     textColor = new formattingSettings.ColorPicker({
         name: "textColor", displayNameKey: "Prop_BoxesTextColor", value: { value: "#3B4252" }
     });
+    npsBold = new formattingSettings.ToggleSwitch({
+        name: "npsBold", displayNameKey: "Prop_BoxesNpsBold", value: false
+    });
     npsPositive = new formattingSettings.ColorPicker({
         name: "npsPositive", displayNameKey: "Prop_BoxesNpsPositive", value: { value: "#A3BE8C" }
     });
@@ -218,7 +224,7 @@ class BoxesCard extends Card {
     });
     name = "boxes";
     displayNameKey = "Obj_Boxes";
-    slices = [this.show, this.size, this.showNps, this.fontFamily, this.fontSize, this.textColor,
+    slices = [this.show, this.size, this.showNps, this.fontFamily, this.fontSize, this.textColor, this.npsBold,
               this.npsPositive, this.npsNegative];
 }
 
@@ -281,9 +287,12 @@ class ValueAxisCard extends Card {
     color = new formattingSettings.ColorPicker({
         name: "color", displayNameKey: "Prop_ValueAxisColor", value: { value: "" }
     });
+    titleBold = new formattingSettings.ToggleSwitch({
+        name: "titleBold", displayNameKey: "Prop_SmTitleBold", value: false
+    });
     name = "valueAxis";
     displayNameKey = "Obj_ValueAxis";
-    slices = [this.show, this.showTitle, this.titleText, this.fontFamily, this.fontSize, this.color];
+    slices = [this.show, this.showTitle, this.titleText, this.fontFamily, this.fontSize, this.color, this.titleBold];
 }
 
 class CategoryAxisCard extends Card {
@@ -302,9 +311,12 @@ class CategoryAxisCard extends Card {
     color = new formattingSettings.ColorPicker({
         name: "color", displayNameKey: "Prop_CategoryAxisColor", value: { value: "" }
     });
+    titleBold = new formattingSettings.ToggleSwitch({
+        name: "titleBold", displayNameKey: "Prop_SmTitleBold", value: false
+    });
     name = "categoryAxis";
     displayNameKey = "Obj_CategoryAxis";
-    slices = [this.showTitle, this.titleText, this.fontFamily, this.fontSize, this.color];
+    slices = [this.showTitle, this.titleText, this.fontFamily, this.fontSize, this.color, this.titleBold];
 }
 
 class GridlinesCard extends Card {
@@ -461,20 +473,20 @@ export interface LikertSettings {
     scale: { negativeCount: number; neutralMode: "split" | "right" | "exclude"; asPercent: boolean };
     colors: { negativeColor: string; positiveColor: string; neutralColor: string };
     qtable: { blockWidth: number; blockFill: boolean; blockOpacity: number;
-              blockFontFamily: string; blockFontSize: number; blockColor: string;
+              blockFontFamily: string; blockFontSize: number; blockColor: string; blockBold: boolean;
               statShow: boolean; statMode: "mean" | "positive" | "nps";
               statSize: number; statFill: string;
               questionAlign: "left" | "right"; questionFontFamily: string;
               questionFontSize: number; questionColor: string; separator: boolean };
     labels: { showValues: boolean; minSegment: number; decimals: number;
               questionWidth: number; labelGap: number; fontFamily: string; fontSize: number; textColor: string };
-    boxes: { show: boolean; size: number; showNps: boolean; fontFamily: string; fontSize: number;
+    boxes: { show: boolean; size: number; showNps: boolean; npsBold: boolean; fontFamily: string; fontSize: number;
              textColor: string; npsPositive: string; npsNegative: string };
     benchmark: { show: boolean; value: number; color: string };
     layout: { rowHeightMode: "auto" | "fixed"; rowHeight: number;
               enableScroll: boolean; minRowHeight: number; segmentGap: number; rowGap: number };
-    valueAxis: { show: boolean; showTitle: boolean; titleText: string; fontFamily: string; fontSize: number; color: string };
-    categoryAxis: { showTitle: boolean; titleText: string; fontFamily: string; fontSize: number; color: string };
+    valueAxis: { show: boolean; showTitle: boolean; titleBold: boolean; titleText: string; fontFamily: string; fontSize: number; color: string };
+    categoryAxis: { showTitle: boolean; titleBold: boolean; titleText: string; fontFamily: string; fontSize: number; color: string };
     gridlines: { show: boolean; step: number; color: string; width: number; dashed: boolean };
     legend: { show: boolean; position: "top" | "bottom"; fontFamily: string; fontSize: number; color: string };
     smallMultiples: { columns: number; gap: number; titleFontFamily: string; titleSize: number; titleColor: string; titleBold: boolean;
@@ -511,6 +523,7 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
             blockOpacity:       clamp(m.qtable.blockOpacity.value, 0, 100, 14),
             blockFontFamily:    String(m.qtable.blockFontFamily.value || FONT_STACK),
             blockFontSize:      clamp(m.qtable.blockFontSize.value, 6, 28, TEXT_DEFAULTS.table),
+            blockBold:          !!m.qtable.blockBold.value,
             blockColor:         color(m.qtable.blockColor, "#2E3440"),
             statShow:           !!m.qtable.statShow.value,
             statMode:           String(m.qtable.statMode.value ?? "mean") as any,
@@ -536,6 +549,7 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
             show:    !!m.boxes.show.value,
             size:    Math.round(clamp(parseFloat(String(m.boxes.size.value)), 1, 3, 2)),
             showNps: !!m.boxes.showNps.value,
+            npsBold: !!m.boxes.npsBold.value,
             fontFamily: String(m.boxes.fontFamily.value || FONT_STACK),
             fontSize:    clamp(m.boxes.fontSize.value, 6, 28, TEXT_DEFAULTS.dataLabel),
             textColor:   color(m.boxes.textColor, "#3B4252"),
@@ -558,6 +572,7 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
         valueAxis: {
             show:      !!m.valueAxis.show.value,
             showTitle: !!m.valueAxis.showTitle.value,
+            titleBold: !!m.valueAxis.titleBold.value,
             titleText: String(m.valueAxis.titleText.value ?? ""),
             fontFamily: String(m.valueAxis.fontFamily.value || FONT_STACK),
             fontSize:  clamp(m.valueAxis.fontSize.value, 6, 24, TEXT_DEFAULTS.axis),
@@ -565,6 +580,7 @@ export function toSettings(m: LikertFormattingModel): LikertSettings {
         },
         categoryAxis: {
             showTitle: !!m.categoryAxis.showTitle.value,
+            titleBold: !!m.categoryAxis.titleBold.value,
             titleText: String(m.categoryAxis.titleText.value ?? ""),
             fontFamily: String(m.categoryAxis.fontFamily.value || FONT_STACK),
             fontSize:  clamp(m.categoryAxis.fontSize.value, 6, 24, TEXT_DEFAULTS.axisTitle),
