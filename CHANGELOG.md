@@ -17,6 +17,7 @@ Versioning follows `MAJOR.MINOR.PATCH.BUILD` in `pbiviz.json` and semver in `pac
 - The note asking to set *Scale order* to Minimum is gone when the order is right. It only appears when
   the field is not one number per response and the order shown may be wrong.
 - An NPS that rounds to 0 is no longer shown in the negative colour.
+- With more than 21,000 rows, resizing the visual redraws it without asking for the rows again.
 - The category axis title is no longer cut when the questions are short.
 
 ### Changed

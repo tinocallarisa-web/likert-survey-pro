@@ -1,8 +1,8 @@
 # Website product page — Likert Survey Pro 1.1.1.0
 
-Entry for `C:\tcviz\web\src\data.jsx` (array `PRODUCTS`, id `likert-survey-pro`). **Replace the
-current entry only when Microsoft publishes 1.1** (skill `tcviz-publicada`): until then the web
-must keep describing 1.0.0.1, which is what buyers install. Keep `price`, `appSource`,
+Entry for `C:\tcviz\web\src\data.jsx` (array `PRODUCTS`, id `likert-survey-pro`). **Do not paste it over the
+live entry**, which is richer: when Microsoft publishes 1.1.1.0 (skill `tcviz-publicada`), start from the live
+one and add only the 1.1.1 feature line, the tip "Tall or small visuals", the version and the changelog line. Keep `price`, `appSource`,
 `screenshot` and `infographic` as they are today (prices frozen until December); bump the `?v=`
 of the images only if new captures are made.
 
@@ -38,12 +38,13 @@ Corrections against the 1.0 entry, checked against the code:
       "Three ways to treat the neutral response: split it across the centre, count it as positive, or leave it out \u2014 and the percentages recalculate",
       "Percentages or values, with dynamic format strings from your measure",
       "A Scale order field well fixes the order of the scale inside the visual, without touching the model",
-      "Diverging colour ramp, conditional formatting (fx) on the scale colour, and a colour per block",
+      "Diverging colour ramp, conditional formatting (fx) on the scale colour, and (Pro) a colour per block",
       "Row height Automatic (rows fill the visual, bars up to 64 px) or Fixed, with scrolling or a note when rows do not fit",
       "Drilldown on Question, value axis, axis titles and gridlines",
       "Cross-filtering from segments, questions and the legend; bookmarks keep the selection",
       "On-object formatting, a setup guide while you edit, Report theme, layouts for small tiles and 12 languages",
-      "Accessibility card: high contrast, focus colour and width, minimum text size and patterns on the scale points"
+      "Accessibility card: high contrast, focus colour and width, minimum text size and patterns on the scale points",
+      "Font on every text, sizes in points, and a chart that shrinks as a whole in small tiles"
     ],
     dataRoles: [
       { role: "Question", kind: "Grouping (dimension)", required: "\u2705 Yes", desc: "One bar per question; a hierarchy drills down" },
@@ -52,7 +53,7 @@ Corrections against the 1.0 entry, checked against the code:
       { role: "Scale order", kind: "Numeric measure", required: "\u274c No", desc: "Fixes the order of the scale without touching the model" },
       { role: "Group", kind: "Grouping (dimension)", required: "\u274c No", desc: "Blocks drawn as labelled sections (Pro)" },
       { role: "Small multiples", kind: "Grouping (dimension)", required: "\u274c No", desc: "One Likert chart per region, year or team (Pro)" },
-      { role: "Tooltips", kind: "Any field", required: "\u274c No", desc: "Extra measures in the tooltip" }
+      { role: "Tooltips", kind: "Measure", required: "\u274c No", desc: "Extra measures in the tooltip" }
     ],
     quickStart: [
       "Add Question, Response and Value \u2014 the diverging scale renders centred.",
@@ -87,8 +88,8 @@ Corrections against the 1.0 entry, checked against the code:
       { title: "Comparing regions (Pro)", body: "Put region or team in Small multiples: every panel lists the same questions in the same order, so a row reads across the grid." }
     ],
     changelog: [
-      ["1.1.1.0", "<fecha de publicación>", "All the rows are read above 1,000, in Desktop too; text sizes in points that shrink with the visual; numbers in the report language."],
-      ["1.1.0.0", "<fecha de publicación de la 1.1.0.0>", "Row height, drilldown, axes and gridlines, Accessibility card, on-object formatting, setup guide, 12 languages; Pro small multiples and styles."],
+      ["1.1.1.0", "<fecha de publicación>", "All the rows are read above 1,000 (up to 21,000), in Desktop too; the whole chart shrinks with the visual; font on every text, optional bold, block score and circle border settings; text sizes in points; numbers in the report language."],
+      ["1.1.0.0", "2026-11-30", "Row height, drilldown, axes and gridlines, Accessibility card, on-object formatting, setup guide, 12 languages; Pro small multiples and styles."],
       ["1.0.0.1", "2026-10-02", "First published version."]
     ]
   },

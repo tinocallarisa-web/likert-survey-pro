@@ -85,10 +85,10 @@
   <p>Limits: up to 30 scale points, and one row per question × group × panel. Power BI sends the
      rows in blocks of 1,000, and the visual asks for the next blocks, in Power BI Desktop and in
      the service (up to 21,000 rows). When rows are left out, a
-     note under the chart and the warning icon in the visual header say how many were used —
-     the chart is never cut silently. Free and Pro have the same limits.</p>
+     note under the chart and the warning icon in the visual header say how many were used.
+     Scale points beyond the first 30 are not drawn. Free and Pro have the same limits.</p>
   <p>A click filters the other visuals with up to 1,000 rows. A larger selection is marked only
-     inside this visual, and a note says so: select fewer segments or blocks.</p>
+     inside this visual, and a note says so: select fewer segments or questions.</p>
   <p>Text sizes are in points, like the native visuals. Every card with text has its own font;
      until you choose one, it follows the font of the style template.</p>
 
@@ -98,9 +98,9 @@
     <tr><td>Style template</td><td><em>Template</em>: <strong>Report theme</strong> (default, free) or one of the six TCViz collection styles — Boardroom, Ledger, Editorial, Signal, Aurora, Terrace <span class="badge">Pro</span> — and <em>Setup guide</em> on or off</td></tr>
     <tr><td>Scale</td><td>Negative points, how to treat the neutral point, percentages or values</td></tr>
     <tr><td>Colors</td><td>The two ends and the neutral colour of the diverging ramp, and conditional formatting (<em>fx</em>) on the scale point colour</td></tr>
-    <tr><td>Question table</td><td>Block column width, shading and its strength, a colour per block, the block score circle (font, size, colour and bold of the figure, fill, border colour and width; size 0 = automatic), and independent font, size and colour for block and question, bold block names</td></tr>
+    <tr><td>Question table</td><td>Block column width, shading and its strength, a colour per block, the block score (show or hide, mean, % positive or NPS) and its circle (font, size, colour and bold of the figure, circle size, fill, border colour and width; size 0 = automatic), and independent font, size and colour for block and question, bold block names, question alignment and the line between blocks</td></tr>
     <tr><td>Labels</td><td>Values on segments, threshold to hide small ones, decimals, question column width, gap to the bars, font, text size and colour</td></tr>
-    <tr><td>Top / Bottom box <span class="badge">Pro</span></td><td>Box size, NPS, font, text size, bold NPS and the two NPS colours</td></tr>
+    <tr><td>Top / Bottom box <span class="badge">Pro</span></td><td>Box size, NPS, font, text size and colour, bold NPS and the two NPS colours</td></tr>
     <tr><td>Benchmark <span class="badge">Pro</span></td><td>Show, positive share and line colour</td></tr>
     <tr><td>Layout</td><td><em>Row height</em> (Automatic or Fixed, with the fixed height in px), scroll, minimum row height, gap between scale points and between rows</td></tr>
     <tr><td>Value axis</td><td>Percent marks either side of the centre (0, 25%, 50%… to 100%), axis title and its text, font, text size, colour and bold title</td></tr>
@@ -109,7 +109,7 @@
     <tr><td>Legend</td><td>Show, top or bottom, font, text size (0 = same as the labels) and colour</td></tr>
     <tr><td>Small multiples <span class="badge">Pro</span></td><td>Columns (0 = automatic), space between panels, title font, size, colour, bold and alignment, panel background, panel border and its colour</td></tr>
     <tr><td>Accessibility</td><td>High contrast (Automatic from Windows, or On), focus colour and width, minimum text size, patterns on the scale points</td></tr>
-    <tr><td>Background</td><td>Background colour (empty = transparent)</td></tr>
+    <tr><td>Background</td><td>Background colour, used with Report theme (empty = transparent)</td></tr>
   </table>
 
   <h2>Frequently asked questions</h2>
@@ -137,8 +137,9 @@
   <details>
     <summary>My scale has 4 or 7 points, not 5</summary>
     <p>Any number of points works. Set <em>Negative points</em> to how many fall on the negative
-       side. With an even number of points there is no middle one, so the neutral setting has
-       nothing to split and can be left as it is.</p>
+       side. With an even number of points there is no middle one: set <em>Neutral point</em> to
+       <strong>Count as positive</strong>. With <em>Split across the centre</em>, the first positive point
+       would be split in two.</p>
   </details>
 
   <h3>Reading the chart</h3>
@@ -153,15 +154,17 @@
   <details>
     <summary>What is the number in the pill? <span class="badge">Pro</span></summary>
     <p>Top box minus bottom box, on the same idea as a Net Promoter Score. Green at zero or
-       above, red below. Both colours and the text size are configurable.</p>
+       above, red below. The colour follows the rounded figure. Both colours, the font, the text size
+       and bold are configurable.</p>
   </details>
 
   <details>
-    <summary>What is the figure in the circle next to each block?</summary>
+    <summary>What is the figure in the circle next to each block? <span class="badge">Pro</span></summary>
     <p>The block's summary, chosen in <em>Question table → Block score</em>: mean score on the
        scale (the average of the Scale order numbers — 1 to 5 on a five-point scale — weighted by the
-       answers in Value), share of positive answers, or NPS. It is weighted by responses, not by questions,
-       so a question answered by 95 people does not count the same as one answered by 250.</p>
+       answers in Value), share of answers to the right of the centre, or NPS. It is weighted by responses, not by questions,
+       so a question answered by 95 people does not count the same as one answered by 250. The circle is not drawn with Small multiples,
+       or when the block is too small for it.</p>
   </details>
 
   <h3>Colours</h3>
@@ -185,7 +188,7 @@
     <summary>With many questions the rows are tiny, or I cannot see them all</summary>
     <p><em>Layout → Scroll when rows do not fit</em> keeps the rows at a readable height and
        lets the chart scroll; the legend stays put. Turn it off and the rows shrink so that
-       everything fits at once, which is what you want when the report is exported to PDF or
+       everything fits at once (if they still do not fit, a note says how many questions are missing), which is what you want when the report is exported to PDF or
        PowerPoint, where only the visible part is captured.</p>
   </details>
 
@@ -232,7 +235,8 @@
        collection styles <span class="badge">Pro</span> are the same looks as KPI Card, Pareto,
        Treemap and the rest of TCViz: background, text, axis, gridlines, scale ends, NPS colours,
        benchmark and block colours. Anything you set by hand in the format pane wins over the
-       style. Without a licence, choosing a style shows it under the watermark while you edit;
+       style, except <em>Background → Color</em>, which applies only with Report theme. Ledger and
+       Editorial use Georgia until you choose a font. Without a licence, choosing a style shows it under the watermark while you edit;
        reading view shows Report theme.</p>
   </details>
 
@@ -280,7 +284,8 @@
     <summary>Do bookmarks remember the selection?</summary>
     <p>Yes: a bookmark that captures a selected segment, question or legend item paints it back
        when you apply it. Format settings are part of the visual, not of the selection, so a
-       bookmark does not change them.</p>
+       bookmark does not change them. A selection of more than 1,000 rows stays inside the visual
+       and is not saved.</p>
   </details>
 
   <h3>Licensing</h3>
@@ -315,8 +320,8 @@
         it. In high contrast the bars are drawn in the system colours with a pattern per scale
         point, so negative and positive answers stay apart without colour.</li>
     <li><strong>Focus colour and width</strong> of the keyboard outline.</li>
-    <li><strong>Minimum text size</strong>, in points, for every text the visual writes, also when the
-        text shrinks in a small visual.</li>
+    <li><strong>Minimum text size</strong>, in points, for the text of the chart. Type a value and the chart stops
+        shrinking when its text reaches it; with the default, a small visual keeps shrinking down to 40 %.</li>
     <li><strong>Patterns on scale points</strong> — hatching whose direction tells the side (negative
         or positive) and whose density tells the distance from neutral; the neutral point is dotted.
         The legend uses the same patterns.</li>

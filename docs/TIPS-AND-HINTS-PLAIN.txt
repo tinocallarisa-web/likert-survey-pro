@@ -28,8 +28,8 @@ your own data and offers the styles. Close it with ✕; it comes back from
 Style template -> Setup guide.
 
   ! Scale order is not optional in practice. Without a defined order, Power BI hands
-  the responses over alphabetically -- *Agree, Disagree, Neutral, Strongly agree, Strongly
-  disagree* -- which is not a scale. A diverging chart built on that order is meaningless,
+  the responses over alphabetically -- Agree, Disagree, Neutral, Strongly agree, Strongly
+  disagree -- which is not a scale. A diverging chart built on that order is meaningless,
   and the visual cannot detect it, so it would draw it wrong without saying so. Either
   fill in Scale order with 1…5 (1 = leftmost, the most negative), or set Sort by column
   on the response column in the model. The field well keeps it inside the visual.
@@ -51,9 +51,9 @@ FIELD WELLS
   Small multiples (Pro)  |  No  |  Grouping  |  One Likert chart per value -- region, year, team -- with the same questions.
   Tooltips  |  No  |  Measure  |  Extra measures in the hover tooltip, in their model format.
 
-Data shape. One row per question × response, with the count in Value. If your source
-is one row per respondent, group it first -- in Power Query or with a measure. The visual
-does not pivot raw responses.
+Data shape. One row per question × response, with the count in Value. One row per answer
+also works: set Value to Count and Scale order to Minimum. If each question is a separate
+column, unpivot it first in Power Query.
 
 How many rows. Power BI sends the rows (question × group × panel) in blocks of 1,000,
 and the visual asks for the next blocks, in Desktop and in the service, up to 21,000 rows.
@@ -61,7 +61,7 @@ If rows are left out, a note under the chart and the warning
 icon in the visual header say how many were used. Free and Pro have the same limits.
 
 Large selections. A click filters the other visuals with up to 1,000 rows. A larger selection
-is marked only inside the visual, and a note says so: select fewer segments or blocks.
+is marked only inside the visual, and a note says so: select fewer segments or questions.
 
 
 
@@ -74,7 +74,8 @@ Style template
 - Template -- Report theme (default, free): text and block colours follow the report
   theme; the scale keeps its red -> grey -> blue unless you change it. The six collection styles
   (Pro) -- Boardroom, Ledger, Editorial, Signal, Aurora, Terrace -- are the same looks as KPI
-  Card, Pareto, Treemap and the rest of TCViz. Anything you set by hand wins over the style.
+  Card, Pareto, Treemap and the rest of TCViz. Anything you set by hand wins over the style,
+  except Background -> Color, which applies only with Report theme.
 - Setup guide -- show or hide the guide while editing.
 
 
@@ -87,28 +88,31 @@ Scale
     sits at true indifference.
   - Count as positive: the neutral joins agreement. Use it when your scale has no true
     midpoint, or when "not dissatisfied" counts as a pass.
-  - Leave out of the bar: the neutral is dropped and **the percentages recalculate over
-    the remaining answers**, so they add to 100% without it. It needs a scale with a middle
+  - Leave out of the bar: the neutral is dropped and the percentages recalculate over
+    the remaining answers, so they add to 100% without it. It needs a scale with a middle
     point (as many negative as positive points, plus one). This is the option that makes a
     weak question look decisive -- use it deliberately.
-- Show as percentage -- on, every bar is the same length and questions with different
-  response counts stay comparable. Off, the labels show the values in the measure's format,
-  including dynamic format strings.
+- Show as percentage -- the bars are always shares of each question, so questions with different
+  response counts stay comparable. On, the labels show percentages; off, the values in the
+  measure's format, including dynamic format strings.
 
 
 Colors
 
 - Negative / Neutral / Positive -- the three anchors of the diverging ramp. Every
   intermediate point is interpolated, so a 7-point scale needs no extra pickers.
-- Scale point -> fx -- conditional formatting on the scale colour. **One fx button for the
-  whole scale, not one per response.**
+- Scale point -> fx -- conditional formatting on the scale colour. One fx button for the
+  whole scale, not one per response.
 
 
 Question table
 
-- Font, size and colour for the question labels and for the block headers.
+- Font, size and colour for the question labels and for the block names, with optional bold for
+  the block names.
 - Block colours -- one picker per block.
-- Block score -- the circle beside each block: mean, % positive or NPS.
+- Block score -- the circle beside each block: mean, % positive or NPS. Set the font, size
+  (0 = automatic), colour and bold of the figure, and the size, fill, border colour and border
+  width of the circle (0 = no border).
 
 
 Labels
@@ -119,11 +123,11 @@ Labels
 - Question column width and Gap to the bars.
 
 
-Top / Bottom box and Benchmark *(Pro)*
+Top / Bottom box and Benchmark (Pro)
 
 - Top box / bottom box -- the share at each end, printed beside the bar, with the depth
   under your control.
-- NPS -- top minus bottom, drawn as a pill with its own colours.
+- NPS -- top minus bottom, drawn as a pill with its own colours and optional bold.
 - Benchmark -- a vertical line across every question, at a value you set. Use it for last
   wave's score or a company target.
 
@@ -134,15 +138,16 @@ Layout
   grow up to 64 px, so a tall visual is filled. Fixed: every row takes the height you type in
   Fixed row height.
 - Scroll when rows do not fit -- on, rows keep at least Minimum row height and the chart
-  scrolls; off, the rows that fit are drawn and a note says how many questions are not shown.
+  scrolls; off, Automatic rows shrink to fit; if they still do not fit, a note says how many questions are
+  not shown.
 - Gap between rows and Gap between scale points.
 
 
 Value axis, Category axis, Gridlines
 
 - Value axis -- percent marks either side of the centre and a title (empty text = "% of
-  responses").
-- Category axis -- a title over the question column (empty text = the field name).
+  responses (left: negative · right: positive)"), with optional bold.
+- Category axis -- a title over the question column (empty text = the field name), with optional bold.
 - Gridlines -- every 10, 20, 25 or 50 %, colour, width, dashed or solid.
 
 
@@ -248,8 +253,7 @@ Employee engagement survey
 
 - Question -> item text · Response -> agreement scale · Value -> count of answers
 - Scale order -> 1–5 · Group -> dimension (Engagement, Management, Workplace)
-- Pro: top box over the two most positive points, benchmark at last year's favourable score,
-  Small multiples -> region
+- Pro: top box over the two most positive points, benchmark at last year's favourable score
 
 
 Customer satisfaction
@@ -271,14 +275,15 @@ TROUBLESHOOTING
 ---------------
 
 The scale is in the wrong order
-Scale order is empty, or it is not a number -- a text column will not work. The order of the
-scale comes from the smallest Scale order value of each response. Alternative: set Sort by column
+Scale order is empty, or it is not a number -- a text column will not work. The order
+comes from the Scale order number of each response. Alternative: set Sort by column
 on the response column in the model.
 
 The scale is out of order, or a note says the order may be wrong
 Scale order needs one fixed number per response (1, 2, 3...), set to Minimum. A field such as points x
-answers only works as Sum. When Scale order is summarised as Sum, Power BI sends code x answers instead of the code. The
-visual divides it back when the values are evenly spaced (50, 100 ... 250 becomes 1 ... 5) and
+answers only works as Sum. When Scale order is summarised as Sum, Power BI sends code x answers
+instead of the code. The visual divides it by Value when Value is the count of answers, and reads
+evenly spaced values (50, 100 ... 250) as 1 ... 5;
 otherwise scores the points 1, 2, 3 in scale order. Top/Bottom box and NPS depend on the order too.
 
 Top and bottom box percentages look different from another report
@@ -294,8 +299,8 @@ Set Layout -> Row height to Automatic (the default since 1.1). With Fixed, the r
 is the one you typed.
 
 "N questions do not fit"
-Scrolling is off and the rows do not fit at their height. Turn on *Scroll when rows do not
-fit, use Row height: Automatic*, or make the visual taller.
+Scrolling is off and the rows do not fit at their height. Turn on Scroll when rows do not
+fit, use Row height: Automatic, or make the visual taller.
 
 "Showing the first N rows Power BI sent"
 Your data has more rows than the visual can load (21,000), or Power BI stopped sending them.
@@ -315,7 +320,8 @@ Everything is one colour
 Only one scale point has data, or the Response field has a single distinct value.
 
 Percentages do not add up to 100
-You are using Leave out of the bar on the neutral point. That is what it does.
+Labels are rounded, and segments under Hide labels under (%) have no label. Raise Decimal
+places or lower that threshold.
 
 Labels have disappeared
 Hide labels under (%) is above those segments' share, or the segment is narrower or

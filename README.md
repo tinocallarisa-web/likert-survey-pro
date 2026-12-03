@@ -75,7 +75,7 @@ python C:\tcviz\utillaje\ficha_html.py .   # docs/APPSOURCE-DESCRIPTION.html des
 node scripts/check-listing-length.js    # mide los textos contra los límites de Partner Center
 ```
 
-`src/comun/` and `style/comun/` are copies of `C:\tcviz\utillaje\comun` (watermark and palette):
+`src/comun/` and `style/comun/` are copies of `C:\tcviz\utillaje\comun` (watermark, palette and typography):
 never edit them here.
 
 ## Repository layout

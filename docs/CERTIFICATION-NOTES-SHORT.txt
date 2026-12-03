@@ -21,7 +21,7 @@ TESTING - FREE (no active plan)
 4. Reading view: free result, no watermark; a note lists the Pro options not applied.
 5. Click a segment: the report filters; Ctrl+click adds. Tab in, arrows move, Enter
    selects, Escape clears, Shift+F10 the menu.
-6. Resize to 300x170: the whole chart shrinks with the same layout.
+6. Resize to 470x300: the whole chart shrinks with the same layout.
 Plan "likert-survey-pro-tcviz" (or "partner") active: no watermark.
 
 PRIVACY/NETWORK

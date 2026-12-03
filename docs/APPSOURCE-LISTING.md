@@ -51,9 +51,9 @@ NATIVE INTEGRATION
 • Click a segment, a question or a legend item to cross-filter; Ctrl + click to add; bookmarks keep the selection
 • Tooltips with the question, the response, the value and the share, plus report page tooltips
 • On-object formatting: click the bars, questions, legend, axes or background to format them
-• Report theme by default; layouts that adapt to small tiles
+• Report theme by default; in a small tile the whole chart shrinks and keeps its layout
 • A setup guide while you edit
-• 12 languages: English, Spanish, Portuguese, French, German, Italian, Dutch, Polish, Japanese, Chinese and Korean
+• 12 languages: English, Spanish, Portuguese (Brazil and Portugal), French, German, Italian, Dutch, Polish, Japanese, Chinese and Korean
 
 ACCESSIBILITY
 
@@ -90,15 +90,12 @@ GETTING STARTED
 Documentation and video: https://tinocallarisa-web.github.io/likert-survey-pro/support.html
 Support: support@tcviz.com
 
-WHAT'S NEW IN 1.1
+WHAT'S NEW IN 1.1.1
 
-• Row height: rows now fill a tall visual (Automatic), or take a fixed height
-• Drilldown, value axis, axis titles and gridlines
-• Accessibility card with patterns, focus and minimum text size
-• On-object formatting, setup guide, Report theme and layouts by size
-• Dynamic format strings, bookmarks that keep the selection, 12 languages
-• Pro: small multiples and the six collection styles
-• Fixed: "Leave out of the bar" now removes the neutral point
+• The whole chart shrinks with the visual and keeps its layout
+• Font on every text, optional bold, block score and circle border settings
+• Text sizes in points; numbers in the report language
+• Fixed: charts with more than 1,000 rows read them all (up to 21,000)
 ```
 
 ---
@@ -141,7 +138,7 @@ only in Partner Center.
 |---|---|
 | Plan ID | `likert-survey-pro-tcviz` — Service ID `tino_callarisa.likert-survey-pro.likert-survey-pro-tcviz`, matched by `SP_IDENTIFIER` in `src/settings.ts` via `matchesPlan()` |
 | Plan name | Likert Survey Pro |
-| Plan description | Unlocks top and bottom box, NPS, the benchmark line, question groups with per-block means and per-block colours, small multiples and the six collection styles. **1.1: update this field in Partner Center** (the plan description is edited there, not in the package). |
+| Plan description | Unlocks top and bottom box, NPS, the benchmark line, question groups with a score and a colour per block, small multiples and the six collection styles. **1.1: update this field in Partner Center** (the plan description is edited there, not in the package). |
 
 ---
 
@@ -160,7 +157,7 @@ Survey results read wrong on a normal stacked bar: every bar starts at zero, so 
 
 Free — the full diverging scale, three ways of handling the neutral point (split, count as positive, leave out), percentages or values, the diverging colour ramp, conditional formatting on the scale colour, legend, tooltips, cross-filtering, keyboard navigation and high contrast. The free tier gives a correct result, not a cut-down one: no question, scale point or respondent is hidden.
 
-Pro — Top/Bottom box, NPS, a benchmark line and question groups, with the block mean shown in each group.
+Pro — Top/Bottom box, NPS, a benchmark line, question groups with a score per block, small multiples and six collection styles.
 
 No network access. The visual makes no HTTP requests, stores nothing and needs no companion service. No data leaves your report.
 
@@ -173,7 +170,7 @@ CHAPTERS
 0:00 With a Pro licence
 
 LINKS
-Get it on AppSource: [pegar al publicar la oferta]
+Get it on AppSource: https://marketplace.microsoft.com/en-us/product/power-bi-visuals/tino_callarisa.likert-survey-pro?tab=Overview
 Documentation: https://tinocallarisa-web.github.io/likert-survey-pro/support.html
 Changelog: https://tinocallarisa-web.github.io/likert-survey-pro/changelog.html
 Support: support@tcviz.com

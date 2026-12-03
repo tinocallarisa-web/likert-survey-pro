@@ -15,8 +15,9 @@
   selection is painted only inside the visual, with a visible note.
 - **Text**: sizes in points, converted to px when drawing; in a small visual the whole chart is
   scaled together with CSS `zoom` (minimum 40 %, limited by the minimum text size if the user sets it).
-- Font property (`formatting.fontFamily`) on labels, boxes, valueAxis, categoryAxis, legend and
-  smallMultiples.
+- Font property (`formatting.fontFamily`) on labels, boxes, valueAxis, categoryAxis, legend,
+  smallMultiples and the block score. New bold toggles (NPS, axis titles, block names) and block
+  score text and circle border properties.
 - Numbers and percentages use the host culture.
 - No change in roles, licensing, plans or privileges.
 
@@ -62,8 +63,8 @@ watermark, with a banner naming the feature. Small multiples show the first 4 pa
 note with the total. This is intentional, not missing gating.
 
 In reading view, before the licence has resolved, and wherever licences cannot be read
-(Publish to Web, embedding, export), the **free** result is drawn with no watermark and no
-notice. A published report therefore never uses an unpaid Pro feature.
+(Publish to Web, embedding, export), the **free** result is drawn with no watermark; a
+small note under the chart lists the Pro options not applied. A published report therefore never uses an unpaid Pro feature.
 
 The gate is the view mode reported by the host (`options.viewMode !== 0`), **not** Desktop
 against Service. Both hosts behave identically: edit shows the preview, reading does not.
@@ -127,7 +128,7 @@ and `"sorting": { "default": {} }` are also declared.
 | `tooltips` | Measure | No | Extra measures shown in the tooltip. |
 
 **Data view mapping.** Categorical. `categories` selects `group`, `question` and `panel`
-(`dataReductionAlgorithm.window.count: 1000`, extended with `fetchMoreData` in the service);
+(`dataReductionAlgorithm.window.count: 1000`, extended with `fetchMoreData` in Desktop and in the service, up to 21,000 rows);
 `values.group.by` is `response` (`top.count: 30`), binding `value`, `order` and `tooltips`.
 Conditions cap `group`, `panel`, `response`, `value` and `order` at one field; `question` has
 no cap so a hierarchy can drill down.
@@ -212,9 +213,8 @@ displays that text literally in the label, with no script execution.
   `Space` select (with `Ctrl`/`Cmd` for multi-select), `Escape` clears, and `Shift+F10` opens
   the Power BI context menu positioned on the focused segment.
 - **Screen readers.** The chart root carries `aria-label`; each segment carries an
-  `aria-label` of the form *"<question>, <response>: <share>%"*. Decorative elements —
-  the watermark, the mean circles, the NPS pill — are `aria-hidden="true"`, since their
-  numbers are already reachable in the segment labels and tooltips.
+  `aria-label` of the form *"<question>, <response>: <share>%"*. The watermark and the shapes
+  behind the block score and the NPS are `aria-hidden="true"`; their figures are plain SVG text.
 - **High contrast.** `colorPalette.isHighContrast` is read on every render, and the
   *Accessibility → High contrast* setting can force it on. In high contrast every element —
   bars, text, axis, gridlines, separators, pills, legend, guide and start screen — uses the
@@ -222,7 +222,8 @@ displays that text literally in the label, with no script execution.
   pattern (hatching direction = side, density = distance from neutral, dots = neutral), so the
   scale reads without colour.
 - **Accessibility card** (`objects.accessibility`): focus colour and width (the focused
-  segment gets a visible outline), minimum text size applied to every text, and the same
+  segment gets a visible outline), minimum text size of the chart (once set by the user it also limits how far a
+  small visual shrinks), and the same
   patterns available outside high contrast.
 - Up and down arrows move to the same answer in the next or previous question.
 
@@ -274,19 +275,19 @@ Available with no licence and in every reading view:
 - Legend, tooltips and report page tooltips
 - Cross-filtering, multi-select and the context menu
 - Keyboard navigation and screen-reader labels
-- Per-block colours
 - Row height Automatic or Fixed, drilldown, value axis, axis titles and gridlines
 - Accessibility card, on-object formatting, setup guide, Report theme, layouts by size
 - Dynamic format strings, bookmarks, Fetch More Data, 12 languages
-- Format pane: all cards. Pro options are visible and marked `[Pro]`; they apply only with a
-  licence.
+- Format pane: all cards. Pro options are visible, most marked `[Pro]` or `(Pro)`; they apply only
+  with a licence or in the edit-mode preview.
 
 ## Features — Pro tier
 
 - Top box and bottom box beside each bar, with configurable depth
 - NPS, drawn as a pill with its own colours and size
 - Benchmark line across every question
-- Question groups drawn as labelled blocks, with the block mean in a circle
+- Question groups drawn as labelled blocks, with a colour per block and the block score (mean, % positive
+  or NPS) in a circle
 - Small multiples (preview: first 4 panels)
 - The six collection styles: Boardroom, Ledger, Editorial, Signal, Aurora, Terrace
 
@@ -302,12 +303,13 @@ Available with no licence and in every reading view:
 3. **In edit mode**, turn on Top/Bottom box, NPS or Benchmark, or drag a field to Group. Each
    renders **working** under the "Pro preview" watermark, a banner names the feature, and
    after roughly ten seconds Power BI's own Upgrade bar appears.
-4. Switch to reading view: the free result is drawn, with no watermark and no notice.
+4. Switch to reading view: the free result is drawn, with no watermark; a note lists the Pro
+   options not applied.
 5. Click a segment: other visuals filter. `Ctrl`+click adds. Clicking empty space clears.
 6. Tab to the chart, move with the arrow keys, `Enter` to select, `Escape` to clear,
    `Shift+F10` for the context menu.
-7. Resize the visual very narrow, and to 300 × 170: the whole chart shrinks with the
-   same layout (question column, bars and legend).
+7. Resize the visual to 300 × 170: the whole chart shrinks with the same layout. Below 40 % it
+   becomes compact.
 9. Put a hierarchy in Question and drill down from the visual header.
 10. Drag a field to Small multiples in edit mode: the first 4 panels render under the
     watermark with a note; reading view adds the panels into one chart.
@@ -322,7 +324,7 @@ Available with no licence and in every reading view:
    exactly as a paid licence: it arrives as state `Active` on the same plan.
 2. Add a Group field: blocks are drawn as labelled sections, each with its mean in a circle.
 3. The block mean is weighted by responses, computed from `Scale order` — or, when that well
-   is empty, from the position in the scale.
+   is empty or is not one number per response, from the position in the scale.
 
 ### XSS
 

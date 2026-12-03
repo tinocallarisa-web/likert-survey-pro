@@ -206,6 +206,9 @@ export class Visual implements IVisual {
     private readonly MAX_FETCH_ROUNDS = 20;
     /** La selección pasa de MAX_SELECT_IDS filas: se ve solo en este visual, con aviso (0 = no). */
     private localOnly = 0;
+    /** Filas con las que se paró la carga, y escala del gráfico en un visual pequeño. */
+    private cappedAt = 0;
+    private zoomK = 1;
 
     constructor(options: VisualConstructorOptions) {
         this.host = options.host;
@@ -288,7 +291,9 @@ export class Visual implements IVisual {
         // Power BI descarta la selección restaurada (Org Chart, 11-10-2026).
         this.selectionManager.registerOnSelectCallback((ids: ISelectionId[]) => {
             this.selUnits = new Map();
+            const noted = this.localOnly > 0;
             this.localOnly = 0;
+            if (noted) { this.repaintNote(); }
             this.restoredIds = ids || [];
             this.paintSelection();
         });
@@ -522,16 +527,20 @@ export class Visual implements IVisual {
      */
     private streamSegments(options: VisualUpdateOptions, dv: DataView): boolean {
         const op = (options as any).operationKind;
-        if (op !== 1 && op !== 2) { this.lastFetchCount = 0; this.fetchRounds = 0; }
+        const loaded = dv.categorical?.categories?.[0]?.values?.length ?? 0;
+        // Con los mismos datos ya parados en el tope (cambio de tamaño o de formato) no se vuelve a pedir: se redibuja.
+        const onlyView = ((options.type ?? 2) & 2) === 0;
+        const atCap = this.fetchRounds >= this.MAX_FETCH_ROUNDS && loaded === this.cappedAt;
+        if (op !== 1 && op !== 2 && !onlyView && !atCap) { this.lastFetchCount = 0; this.fetchRounds = 0; }
         this.truncatedAt = 0;
         if (!dv.metadata?.segment) { return false; }
-        const loaded = dv.categorical?.categories?.[0]?.values?.length ?? 0;
         if (loaded > this.lastFetchCount && this.fetchRounds < this.MAX_FETCH_ROUNDS) {
             this.lastFetchCount = loaded;
             this.fetchRounds++;
             try { if (this.host.fetchMoreData(true)) { return true; } } catch { /* sin fetchMoreData: se dibuja lo recibido */ }
         }
         this.truncatedAt = loaded;
+        this.cappedAt = loaded;
         return false;
     }
 
@@ -549,10 +558,10 @@ export class Visual implements IVisual {
         let last: { gname: any; seen: Set<string>; g: any } | null = null;
         for (const col of values as any[]) {
             const src = col.source ?? {};
-            const gname = src.groupName ?? null;
+            const gname = src.groupName?.valueOf() ?? null;   // una fecha puede llegar como objeto distinto en cada columna
             const measure = [src.queryName, src.displayName, Object.keys(src.roles ?? {}).join(",")].join("");
             if (!last || last.gname !== gname || last.seen.has(measure)) {
-                const base = old.find(g => !used.has(g) && (g.name ?? null) === gname);
+                const base = old.find(g => !used.has(g) && (g.name?.valueOf() ?? null) === gname);
                 if (base) { used.add(base); }
                 last = { gname, seen: new Set(), g: { ...(base ?? { name: src.groupName }),
                     identity: base?.identity ?? col.identity, values: [] as any[] } };
@@ -1041,6 +1050,7 @@ export class Visual implements IVisual {
         const small = Math.min(s.labels.fontSize, s.qtable.questionFontSize, s.valueAxis.fontSize);
         const floor = own ? Math.max(0.4, Math.min(1, s.accessibility.minTextSize / small)) : 0.4;
         const k = Math.max(floor, Math.min(1, w / refW, h / refH));
+        this.zoomK = k;
         minText = s.accessibility.minTextSize / (own ? k : 1);
         const W = Math.floor(w / k), H = Math.floor(h / k);
         this.stage.style.width = W + "px";
@@ -1289,7 +1299,8 @@ export class Visual implements IVisual {
             const fits = scroll ? rows.length : Math.max(1, Math.min(rows.length, Math.floor((availH - topPad - botPad) / rowH + 0.001)));
             this.hiddenRows = rows.length - fits;
             this.scrollHost.style.overflowY = scroll ? "auto" : "hidden";
-            const sbw = scroll ? 14 : 0;
+            // La barra de desplazamiento del navegador no se reduce con el gráfico: ocupa más cuanto menor es la escala.
+            const sbw = scroll ? Math.ceil(17 / this.zoomK) + 2 : 0;
             const innerW = Math.max(w - sbw, 40);
             const shown = rows.slice(0, fits);
             const g = this.geom(innerW, shown, true, size);
@@ -2392,6 +2403,7 @@ let ruler: CanvasRenderingContext2D | null = null;
 function measure(s: string, fontSize: number, family: string = FONT_STACK, bold = false): number {
     ruler = ruler ?? document.createElement("canvas").getContext("2d");
     if (!ruler) { return s.length * fontSize * 0.58; }
+    // tipografia: px (el tamaño ya llega convertido: sizesToPx)
     ruler.font = `${bold ? "600 " : ""}${fontSize}px ${family}`;
     return ruler.measureText(s).width;
 }
