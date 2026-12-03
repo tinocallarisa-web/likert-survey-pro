@@ -207,14 +207,13 @@
 
   <details>
     <summary>The visual is small on my page</summary>
-    <p>The layout adapts to three sizes. Below about 400 × 300 px the legend becomes compact
-       (all the swatches, with the two ends named), a narrow block column is dropped while its
-       shading stays, and the Top/Bottom and NPS columns are dropped before the bars shrink.
-       Below about 200 × 140 px only the questions and the bars remain. The diverging bar is
-       always the last thing to go.</p>
-    <p>The text adapts too: below 600 × 340 px all of it gets smaller together, down to 60 % of the
-       sizes you set, and never below <em>Accessibility → Minimum text size</em>. A figure that does
-       not fit its segment shrinks first and is left out only if it still does not fit.</p>
+    <p>The layout stays the same and the whole chart gets smaller together: blocks, questions, bars,
+       columns, axis and legend. It starts below about 600 to 760 px wide, depending on the columns
+       you show, or 340 to 460 px high, and goes down to 40 %. In an even smaller tile the legend
+       becomes compact and the side columns may be left out before the bars.</p>
+    <p>If you type a value in <em>Accessibility → Minimum text size</em>, the text never gets smaller
+       than that: the chart stops shrinking there. A figure that does not fit its segment shrinks first
+       and is left out only if it still does not fit.</p>
   </details>
 
   <details>

@@ -83,7 +83,7 @@ Corrections against the 1.0 entry, checked against the code:
     tips: [
       { title: "Getting Started", body: "Add Question, Response and Value, then Scale order. The setup guide in the corner shows what is missing and lets you try features on your own data." },
       { title: "The neutral response", body: "Three treatments: split it across the centre, count it as positive, or leave it out of the bar. The percentages recalculate in each case, so pick the one your methodology uses." },
-      { title: "Tall or small visuals", body: "Row height Automatic lets the rows fill the visual; in a small tile the legend turns compact and the side columns step aside before the bars shrink." },
+      { title: "Tall or small visuals", body: "Row height Automatic lets the rows fill the visual; in a small tile the whole chart shrinks together and keeps its layout." },
       { title: "Comparing regions (Pro)", body: "Put region or team in Small multiples: every panel lists the same questions in the same order, so a row reads across the grid." }
     ],
     changelog: [

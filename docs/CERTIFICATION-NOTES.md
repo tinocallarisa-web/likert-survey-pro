@@ -13,8 +13,8 @@
   requested in Desktop too, up to 20 more segments of 1,000 rows.
 - **Selection**: up to 1,000 selection ids are sent to `selectionManager.select`; a larger
   selection is painted only inside the visual, with a visible note.
-- **Text**: sizes in points, converted to px when drawing; below 600 × 340 px all the text scales
-  together (minimum 60 %, never under the minimum text size).
+- **Text**: sizes in points, converted to px when drawing; in a small visual the whole chart is
+  scaled together with CSS `zoom` (minimum 40 %, limited by the minimum text size if the user sets it).
 - Font property (`formatting.fontFamily`) on labels, boxes, valueAxis, categoryAxis, legend and
   smallMultiples.
 - Numbers and percentages use the host culture.
@@ -306,8 +306,8 @@ Available with no licence and in every reading view:
 5. Click a segment: other visuals filter. `Ctrl`+click adds. Clicking empty space clears.
 6. Tab to the chart, move with the arrow keys, `Enter` to select, `Escape` to clear,
    `Shift+F10` for the context menu.
-7. Resize the visual very narrow, and to 300 × 170: the question column is capped, the
-   legend becomes compact and the bars remain visible.
+7. Resize the visual very narrow, and to 300 × 170: the whole chart shrinks with the
+   same layout (question column, bars and legend).
 9. Put a hierarchy in Question and drill down from the visual header.
 10. Drag a field to Small multiples in edit mode: the first 4 panels render under the
     watermark with a note; reading view adds the panels into one chart.

@@ -133,6 +133,8 @@ export class Visual implements IVisual {
     private topHost: HTMLDivElement;
     private topSvg: SVGSVGElement;
     private bottomHost: HTMLDivElement;
+    /** Todo el gráfico: en un visual pequeño se dibuja a tamaño de lectura y se reduce entero (fitStage). */
+    private stage: HTMLDivElement;
     private bottomSvg: SVGSVGElement;
     private landingEl: HTMLDivElement;
     private noteEl: HTMLDivElement;
@@ -220,16 +222,19 @@ export class Visual implements IVisual {
         // Bandas fijas arriba y abajo (leyenda, título del eje de categorías, eje de valores) y el
         // gráfico desplazable en medio. Si la leyenda se fuera con el scroll, el usuario perderia la
         // referencia de colores justo al mirar las filas de abajo, que es cuando mas la necesita.
+        this.stage = document.createElement("div");
+        this.stage.className = "lk-stage";
+        this.root.appendChild(this.stage);
         this.topHost = document.createElement("div");
         this.topHost.className = "lk-band";
         this.topHost.style.top = "0px";
         this.topSvg = document.createElementNS(SVG_NS, "svg") as SVGSVGElement;
         this.topHost.appendChild(this.topSvg);
-        this.root.appendChild(this.topHost);
+        this.stage.appendChild(this.topHost);
 
         this.scrollHost = document.createElement("div");
         this.scrollHost.className = "lk-scroll";
-        this.root.appendChild(this.scrollHost);
+        this.stage.appendChild(this.scrollHost);
         this.svg = document.createElementNS(SVG_NS, "svg") as SVGSVGElement;
         this.svg.style.display = "block";
         this.scrollHost.appendChild(this.svg);
@@ -238,14 +243,14 @@ export class Visual implements IVisual {
         this.bottomHost.className = "lk-band";
         this.bottomSvg = document.createElementNS(SVG_NS, "svg") as SVGSVGElement;
         this.bottomHost.appendChild(this.bottomSvg);
-        this.root.appendChild(this.bottomHost);
+        this.stage.appendChild(this.bottomHost);
 
         this.landingEl = document.createElement("div");
         this.landingEl.className = "lk-landing";
         this.root.appendChild(this.landingEl);
         this.noteEl = document.createElement("div");
         this.noteEl.className = "lk-note";
-        this.root.appendChild(this.noteEl);
+        this.stage.appendChild(this.noteEl);
         this.watermarkEl = createProWatermark(this.root);
         this.guideEl = document.createElement("div");
         this.guideEl.className = "lk-guide";
@@ -471,7 +476,8 @@ export class Visual implements IVisual {
 
             this.formattingModel = this.formattingService.populateFormattingSettingsModel(LikertFormattingModel, dv);
             this.rawSettings = toSettings(this.formattingModel);
-            this.settings = sizesToPx(this.proActive ? this.rawSettings : freeSettings(this.rawSettings), w, h);
+            const active = this.proActive ? this.rawSettings : freeSettings(this.rawSettings);
+            this.settings = sizesToPx(active, Infinity, Infinity);
             minText = this.settings.accessibility.minTextSize;
 
             this.hasData = !!(dv?.categorical?.categories?.length && dv.categorical.values?.length);
@@ -492,7 +498,9 @@ export class Visual implements IVisual {
 
             this.buildRows(dv);
             this.computeAttemptedPro(dv);
-            this.render(w, h);
+            const st = this.fitStage(w, h);
+            this.settings = sizesToPx(active, st.w, st.h);
+            this.render(st.w, st.h);
             this.paintSelection();
             this.renderGuide(w, h);
             this.updateOutlines(options);
@@ -703,7 +711,6 @@ export class Visual implements IVisual {
         // orden de las filas (46,6 en un informe, 178,6 al expandir la jerarquía). Ver orderInfo().
         const info = this.orderInfo(kept);
         this.responseScores = info.reliable ? scaleCodes(info.ranks as number[]) : kept.map((_, i) => i + 1);
-        // Scale order en Suma (o múltiplo de un recuento): el orden sale bien, pero se recomienda Mínimo.
         this.responseColors = this.scaleColors(kept);
         this.responseIds = kept.map(g => this.host.createSelectionIdBuilder()
             .withSeries(cat.values, g).createSelectionId());
@@ -1018,6 +1025,30 @@ export class Visual implements IVisual {
 
     // ── Render ────────────────────────────────────────────────────────────────
 
+    /**
+     * Norma de la cartera: al encoger, la disposición no cambia; se reduce todo a la vez. Por debajo del tamaño en el que
+     * caben las columnas y las filas, el gráfico se dibuja a ese tamaño y se escala (hasta el 40 %; más pequeño, se compacta).
+     * Si el usuario ha escrito un tamaño mínimo de texto, la escala se para donde el texto llegaría a él.
+     */
+    private fitStage(w: number, h: number): { w: number; h: number } {
+        const s = this.settings;
+        const multi = this.panels.length > 1;
+        const refW = 600 + (s.qtable.blockWidth > 0 && this.rows.some(r => r.group !== null) ? 80 : 0) + (s.boxes.show || s.boxes.showNps ? 80 : 0);
+        const line = s.labels.fontSize + 8;
+        const bands = (s.legend.show ? line + 4 : 0) + (s.valueAxis.show ? line : 0) + (s.valueAxis.showTitle ? line : 0) + (s.categoryAxis.showTitle ? line : 0);
+        const refH = multi ? 420 : Math.max(340, Math.min(460, bands + 12 + this.qOrder.length * s.layout.minRowHeight));
+        const own = this.isSet("accessibility", "minTextSize");
+        const small = Math.min(s.labels.fontSize, s.qtable.questionFontSize, s.valueAxis.fontSize);
+        const floor = own ? Math.max(0.4, Math.min(1, s.accessibility.minTextSize / small)) : 0.4;
+        const k = Math.max(floor, Math.min(1, w / refW, h / refH));
+        minText = s.accessibility.minTextSize / (own ? k : 1);
+        const W = Math.floor(w / k), H = Math.floor(h / k);
+        this.stage.style.width = W + "px";
+        this.stage.style.height = H + "px";
+        (this.stage.style as any).zoom = k < 1 ? String(k) : "";
+        return { w: W, h: H };
+    }
+
     private sizeClass(w: number, h: number): "s" | "m" | "l" {
         if (w < 200 || h < 140) { return "s"; }
         if (w <= 400 || h <= 300) { return "m"; }
@@ -1145,12 +1176,19 @@ export class Visual implements IVisual {
         // medida fija: con preguntas cortas, un ancho fijo deja un hueco que nadie recupera.
         let blockW = hayBloques ? Math.max(0, pw * (s.qtable.blockWidth / 100)) : 0;
         if (size === "m") { blockW = Math.min(blockW, pw * 0.18); }
+        if (hayBloques && blockW > 0 && !this.isSet("qtable", "blockWidth")) {
+            // Sin ancho escrito por el usuario, la columna crece lo justo para el nombre más largo.
+            const fam = this.font("qtable", "blockFontFamily", s.qtable.blockFontFamily);
+            const bfs = Math.max(minText, s.qtable.blockFontSize);
+            const name = real.reduce((m, r) => Math.max(m, measure(r.group ?? "", bfs, fam, s.qtable.blockBold)), 0);
+            blockW = Math.max(blockW, Math.min(pw * 0.22, name + 14 + (s.qtable.statShow && this.panels.length === 1 ? s.qtable.statSize + 8 : 0)));
+        }
         // Una columna de bloque de menos de 48 px solo enseña "En…": se quita y queda el sombreado.
         if (blockW < 48) { blockW = 0; }
         const qfs = this.qFont(size);
         let tope = Math.max(60, Math.min(pw * (s.labels.questionWidth / 100), pw * 0.6));
         if (size === "s") { tope = Math.min(tope, Math.max(40, pw * 0.4)); }
-        const anchoTexto = real.reduce((m, r) => Math.max(m, r.question.length * qfs * 0.58), 0);
+        const anchoTexto = real.reduce((m, r) => Math.max(m, measure(r.question, qfs, this.font("qtable", "questionFontFamily", s.qtable.questionFontFamily))), 0);
         // +20 y no +12: ellipsis() resta 12 + 6 px de margen; con +12 la pregunta más larga
         // perdía siempre 1-2 letras ("Sales rep servi…") aunque hubiera sitio de sobra.
         const qW = showLeft ? Math.max(Math.min(60, tope), Math.min(tope, anchoTexto + 20)) : 0;
@@ -1158,8 +1196,9 @@ export class Visual implements IVisual {
         // Columnas fijas de la derecha, MEDIDAS sobre los textos reales: una estimacion fija se
         // quedaba corta con "100% / 100%". En tamaño pequeño se quitan antes que encoger las barras.
         const bf = Math.max(minText, s.boxes.fontSize);
-        const boxColW = s.boxes.show ? real.reduce((m, r) => Math.max(m, this.boxTxt(r).length * bf * 0.58), 0) : 0;
-        const pillW = s.boxes.showNps ? real.reduce((m, r) => Math.max(m, this.npsTxt(r).length * bf * 0.62 + bf * 1.2), bf * 1.75) : 0;
+        const bfam = this.font("boxes", "fontFamily", s.boxes.fontFamily);
+        const boxColW = s.boxes.show ? real.reduce((m, r) => Math.max(m, measure(this.boxTxt(r), bf, bfam)), 0) : 0;
+        const pillW = s.boxes.showNps ? real.reduce((m, r) => Math.max(m, measure(this.npsTxt(r), bf, bfam, s.boxes.npsBold) + bf * 1.4), bf * 1.75) : 0;
         let showBoxes = s.boxes.show && size !== "s";
         let showNps = s.boxes.showNps && size !== "s";
         const barLeft = leftW + (showLeft ? s.labels.labelGap : 4);
@@ -1176,7 +1215,7 @@ export class Visual implements IVisual {
         return Math.max(minText, size === "s" ? Math.min(f, 32 / 3) : f);
     }
 
-    private render(w: number, h: number): void {
+    private render(w: number, h: number, withNote = false): void {
         this.clear(this.svg); this.clear(this.topSvg); this.clear(this.bottomSvg);
         this.scrollHost.style.display = "block";
         const s = this.settings;
@@ -1208,7 +1247,7 @@ export class Visual implements IVisual {
         const vTitleH = s.valueAxis.showTitle && size === "l" ? axFs + 8 : 0;
 
         const notesPre = this.noteMessages(0);
-        const noteH = notesPre.length ? 16 : 0;
+        const noteH = notesPre.length || withNote ? 16 : 0;
         const topLegend = legendOn && s.legend.position === "top";
         const topH = Math.ceil((topLegend ? legendH : 0) + catH);
         const bottomH = Math.ceil((multi ? 0 : tickH) + vTitleH + (legendOn && !topLegend ? legendH : 0));
@@ -1326,7 +1365,7 @@ export class Visual implements IVisual {
                     const center = sm.titleAlign === "center";
                     const tx = center ? g.centre : (showLeft ? 4 + pad : g.barLeft);
                     const label = p ?? "";
-                    const tt = text(tx, titleFs + 2 + pad / 2, ellipsis(label, cw - 8, titleFs), titleFs,
+                    const tt = text(tx, titleFs + 2 + pad / 2, ellipsis(label, cw - 8, titleFs, this.font("smallMultiples", "titleFontFamily", sm.titleFontFamily), sm.titleBold), titleFs,
                         this.ink("smallMultiples", "titleColor", sm.titleColor || this.ink("qtable", "questionColor", s.qtable.questionColor)), center ? "middle" : "start",
                         this.font("smallMultiples", "titleFontFamily", sm.titleFontFamily));
                     if (sm.titleBold) { tt.setAttribute("font-weight", "600"); }
@@ -1347,6 +1386,8 @@ export class Visual implements IVisual {
             this.bottomSvg.setAttribute("width", String(w)); this.bottomSvg.setAttribute("height", String(bottomH));
             if (legendOn) { this.renderLegend(topLegend ? this.topSvg : this.bottomSvg, w, topLegend ? 0 : by, legendFs, legendH); }
         }
+        // Las preguntas que no caben se saben al repartir: se repite dejando sitio a la nota, que antes caía sobre la leyenda.
+        if (!noteH && this.hiddenRows > 0) { this.render(w, h, true); return; }
         this.renderNote(this.noteMessages(this.hiddenRows), size);
         if (DEBUG_DATA) { this.renderDebug(); }
         this.svg.setAttribute("aria-label", this.t("UI_AriaChart", "Likert survey chart") + ": "
@@ -1480,7 +1521,7 @@ export class Visual implements IVisual {
                         parent.appendChild(ct);
                         nx = 6 + d + 8;
                     }
-                    const bt = text(nx, cyB + bfs * 0.36, ellipsis(nombre, g.blockW - nx - 4, bfs), bfs,
+                    const bt = text(nx, cyB + bfs * 0.36, ellipsis(nombre, g.blockW - nx, bfs, this.font("qtable", "blockFontFamily", s.qtable.blockFontFamily), s.qtable.blockBold), bfs,
                         this.ink("qtable", "blockColor", s.qtable.blockColor), "start");
                     if (s.qtable.blockBold) { bt.setAttribute("font-weight", "600"); }
                     bt.setAttribute("font-family", this.font("qtable", "blockFontFamily", s.qtable.blockFontFamily));
@@ -1510,6 +1551,7 @@ export class Visual implements IVisual {
         const qg = el("g");
         const bars = el("g");
         const showLabels = s.labels.showValues && size !== "s";
+        const lfam = this.font("labels", "fontFamily", s.labels.fontFamily);
         const bfs = Math.max(minText, s.boxes.fontSize);
         rows.forEach((row, ri) => {
             const y = topPad + ri * rowH;
@@ -1522,11 +1564,11 @@ export class Visual implements IVisual {
             if (g.showLeft && q) {
                 const izq = s.qtable.questionAlign === "left";
                 const qt = text(izq ? g.blockW + 6 : g.leftW - 6, y + rowH / 2 + qfs * 0.36,
-                    ellipsis(q.question, g.qW - 12, qfs), qfs, qColor, izq ? "start" : "end");
+                    ellipsis(q.question, g.qW - 12, qfs, qFamily), qfs, qColor, izq ? "start" : "end");
                 qt.setAttribute("font-family", qFamily);
                 qt.setAttribute("data-q", "1");
                 (qt as any).__row = q;
-                if (q.question.length * qfs * 0.58 > g.qW - 12) {
+                if (qt.textContent !== q.question) {
                     const tt = el("title"); tt.textContent = q.question; qt.appendChild(tt);
                 }
                 qg.appendChild(qt);
@@ -1564,8 +1606,8 @@ export class Visual implements IVisual {
                 if (showLabels && sg.share * 100 >= s.labels.minSegment && width > 16) {
                     const txt = s.scale.asPercent ? this.pct(sg.share, s.labels.decimals) : this.fmt(sg.value, sg.fmt);
                     // La cifra se encoge para caber en su tramo con aire a los lados; si ni al mínimo cabe, no se escribe.
-                    const fs = Math.max(minText, Math.min(s.labels.fontSize, barH * 0.6, (width - 4) / (txt.length * 0.58)));
-                    if (txt.length * fs * 0.58 <= width + 2) {
+                    const fs = Math.max(minText, Math.min(s.labels.fontSize, barH * 0.6, (width - 4) / Math.max(0.1, measure(txt, 100, lfam) / 100)));
+                    if (measure(txt, fs, lfam) <= width - 2 && fs <= barH * 1.1) {
                         const lbl = text(x + span / 2, by + barH / 2 + fs * 0.36, txt, fs, h.on ? h.fg : readable(sg.color), "middle", this.font("labels", "fontFamily", s.labels.fontFamily));
                         lbl.setAttribute("pointer-events", "none");
                         bars.appendChild(lbl);
@@ -1657,7 +1699,8 @@ export class Visual implements IVisual {
         const s = this.settings;
         const txt = s.categoryAxis.titleText || this.questionName;
         const izq = s.qtable.questionAlign === "left";
-        const t = text(x0 + (izq ? g.blockW + 6 : g.leftW - 6), y + fs + 2, ellipsis(txt, Math.max(izq ? 130 : 60, g.qW + g.blockW), fs), fs,
+        const t = text(x0 + (izq ? g.blockW + 6 : g.leftW - 6), y + fs + 2, ellipsis(txt, Math.max(izq ? 130 : 60, g.qW + g.blockW), fs,
+            this.font("categoryAxis", "fontFamily", s.categoryAxis.fontFamily), s.categoryAxis.titleBold), fs,
             this.axisInk("categoryAxis", s.categoryAxis.color), izq ? "start" : "end", this.font("categoryAxis", "fontFamily", s.categoryAxis.fontFamily));
         if (s.categoryAxis.titleBold) { t.setAttribute("font-weight", "600"); }
         this.subSelectable(t, "categoryAxis", this.t("Obj_CategoryAxis", "Category axis"), powerbi.visuals.SubSelectionStylesType.Text);
@@ -1669,7 +1712,7 @@ export class Visual implements IVisual {
         const pos: { x: number; line: number }[] = [];
         let x = 8, ln = 0;
         this.responseLabels.forEach(lab => {
-            const iw = 15 + lab.length * fs * 0.58 + 12;
+            const iw = Math.ceil(15 + measure(lab, fs, this.font("legend", "fontFamily", this.settings.legend.fontFamily)) + 14);
             if (x > 8 && x + iw > w - 8) { x = 8; ln++; }
             pos.push({ x, line: ln });
             x += iw;
@@ -1690,11 +1733,11 @@ export class Visual implements IVisual {
             // Compacta: todas las muestras en fila y el primer y el último punto de la escala nombrados.
             const n = this.responseLabels.length;
             const first = this.responseLabels[0], last = this.responseLabels[n - 1];
-            const swW = Math.min(14, Math.max(6, (w - 40 - (first.length + last.length) * fs * 0.58) / n));
+            const swW = Math.min(14, Math.max(6, (w - 40 - measure(first + last, fs, family)) / n));
             let x = 8;
             const y = y0 + 5;
-            lg.appendChild(text(x, y + 5.5 + fs * 0.36, ellipsis(first, w * 0.38, fs), fs, color, "start", family));
-            x += Math.min(first.length * fs * 0.58, w * 0.38) + 6;
+            lg.appendChild(text(x, y + 5.5 + fs * 0.36, ellipsis(first, w * 0.38, fs, family), fs, color, "start", family));
+            x += Math.min(measure(first, fs, family), w * 0.38) + 6;
             this.responseLabels.forEach((lab, i) => {
                 const item = el("g");
                 item.setAttribute("data-leg", String(i));
@@ -1707,7 +1750,7 @@ export class Visual implements IVisual {
                 lg.appendChild(item);
             });
             x += n * swW + 6;
-            lg.appendChild(text(x, y + 5.5 + fs * 0.36, ellipsis(last, Math.max(30, w - x - 4), fs), fs, color, "start", family));
+            lg.appendChild(text(x, y + 5.5 + fs * 0.36, ellipsis(last, Math.max(30, w - x - 4), fs, family), fs, color, "start", family));
             this.subSelectable(lg, "legend", this.t("Obj_Legend", "Legend"), powerbi.visuals.SubSelectionStylesType.Text);
             svg.appendChild(lg);
             return;
@@ -2344,11 +2387,25 @@ function text(x: number, y: number, content: string, size: number, color: string
     return t;
 }
 
-/** Ancho estimado con el tamaño de fuente real: 0.58 em de media en Segoe UI. */
-function ellipsis(s: string, maxPx: number, fontSize: number): string {
-    const per = Math.max(minText, fontSize) * 0.58;
-    const max = Math.max(3, Math.floor((maxPx - 6) / per));
-    return s.length <= max ? s : s.slice(0, max - 1) + "…";
+let ruler: CanvasRenderingContext2D | null = null;
+/** Ancho real del texto con su fuente: con la media de 0,58 em la leyenda quedaba irregular y se cortaban textos que cabían. */
+function measure(s: string, fontSize: number, family: string = FONT_STACK, bold = false): number {
+    ruler = ruler ?? document.createElement("canvas").getContext("2d");
+    if (!ruler) { return s.length * fontSize * 0.58; }
+    ruler.font = `${bold ? "600 " : ""}${fontSize}px ${family}`;
+    return ruler.measureText(s).width;
+}
+
+function ellipsis(s: string, maxPx: number, fontSize: number, family: string = FONT_STACK, bold = false): string {
+    const fs = Math.max(minText, fontSize);
+    const max = maxPx - 2;
+    if (measure(s, fs, family, bold) <= max) { return s; }
+    let lo = 1, hi = s.length - 1;
+    while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (measure(s.slice(0, mid).trimEnd() + "…", fs, family, bold) <= max) { lo = mid; } else { hi = mid - 1; }
+    }
+    return s.slice(0, lo).trimEnd() + "…";
 }
 
 function mix(a: string, b: string, t: number): string {

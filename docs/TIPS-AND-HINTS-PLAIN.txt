@@ -148,14 +148,14 @@ Value axis, Category axis, Gridlines
 
 Legend, Small multiples, Accessibility, Background
 
-- Legend -- top or bottom, text size (0 = same as the labels) and colour. In a small visual
-  it turns compact: all the swatches, with the two ends named.
+- Legend -- top or bottom, text size (0 = same as the labels) and colour. When it does not
+  fit it turns compact: all the swatches, with the two ends named.
 - Small multiples (Pro) -- columns (0 = automatic), space, title size, colour, bold and
   alignment, panel background and border.
 - Accessibility -- high contrast (Automatic or On), focus colour and width, minimum text
   size, patterns on the scale points.
-- Text sizes -- in points, like the native visuals. Below 600 × 340 px all the text shrinks
-  together, down to 60 %, and never below the minimum text size.
+- Text sizes -- in points, like the native visuals. In a small visual the whole chart
+  shrinks together, down to 40 %, with the same layout. Type a Minimum text size to set a limit.
 - Fonts -- every card with text has its own; until you choose one, it follows the style template.
 - Background -- a colour behind the chart (empty = transparent).
 
@@ -318,8 +318,8 @@ Percentages do not add up to 100
 You are using Leave out of the bar on the neutral point. That is what it does.
 
 Labels have disappeared
-Hide labels under (%) is above those segments' share, the segment is narrower than the
-text, or the visual is small (labels are dropped below about 200 × 140 px).
+Hide labels under (%) is above those segments' share, or the segment is narrower or
+thinner than the text.
 
 Only 30 scale points show
 That is the cap, and it applies to Free and Pro alike.

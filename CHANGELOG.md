@@ -35,8 +35,11 @@ Versioning follows `MAJOR.MINOR.PATCH.BUILD` in `pbiviz.json` and semver in `pac
 - **Bold** on or off for NPS, the axis titles and the block names.
 - **Block score**: font, text size, colour and bold of the figure, and colour and width of the circle
   border. By default the figure is no longer bold and the border is thinner (1 px).
-- **Text shrinks with the visual**: below 600 × 340 px all the text gets smaller together, down
-  to 60 %, and never below the minimum text size.
+- **The whole chart shrinks with the visual** and keeps its layout, down to 40 %: blocks, circle,
+  columns, axis and legend no longer disappear or get cut one by one. A *Minimum text size* you type
+  yourself sets the limit.
+- Text is measured with its real font: the legend is evenly spaced and questions that fit are not cut.
+- The note about questions that do not fit is no longer drawn over the legend.
 - Bar figures shrink to fit a narrow segment before they are left out.
 
 ## [1.1.0.0] — 2026-11-19
